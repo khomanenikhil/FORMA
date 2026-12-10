@@ -1,0 +1,3803 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#09090b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+  <title>FORMA — Personal Gym Planner</title>
+  <style>
+    :root {
+      --bg: #09090b;
+      --surface: #111114;
+      --surface-2: #18181c;
+      --surface-3: #222228;
+      --border: #27272e;
+      --border-strong: #3a3a44;
+      --text: #fafafa;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent: #ffffff;
+      --accent-ink: #09090b;
+      --silver: #d4d4d8;
+      --partial: #71717a;
+      --danger: #e4e4e7;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    .app-shell {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 18px 16px calc(96px + env(safe-area-inset-bottom));
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+
+    .brand-title {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      line-height: 1.05;
+      color: var(--text);
+    }
+
+    .brand-sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--silver);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .pill-btn:hover {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+    }
+
+    /* Typography & Layout */
+    .view {
+      display: none;
+    }
+    .view.active {
+      display: block;
+      animation: fadeUp 0.18s ease-out;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .hero-date {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .hero-title {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin: 0;
+    }
+
+    .hero-focus {
+      font-size: 14px;
+      color: var(--silver);
+      margin-top: 6px;
+      font-weight: 500;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-top: 16px;
+    }
+
+    .card-tight {
+      padding: 14px 16px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .muted {
+      color: var(--text-secondary);
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* Progress Bar */
+    .pct-display {
+      font-size: 34px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: var(--surface-3);
+      border-radius: 999px;
+      margin: 12px 0 8px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Rest Timer Strip */
+    .timer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      margin-top: 14px;
+    }
+
+    .timer-readout {
+      font-variant-numeric: tabular-nums;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .timer-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      background: var(--surface-3);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini:hover {
+      border-color: var(--border-strong);
+    }
+
+    .btn-mini.active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
+    }
+
+    /* Sequence Sections */
+    .seq-group {
+      margin-top: 18px;
+    }
+
+    .seq-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .task-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .task-row:last-child {
+      border-bottom: none;
+    }
+
+    .check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-2);
+      display: grid;
+      place-items: center;
+      flex: none;
+      margin: 0;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .check:checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .check:checked::after {
+      content: "";
+      width: 10px;
+      height: 6px;
+      border-left: 2px solid var(--accent-ink);
+      border-bottom: 2px solid var(--accent-ink);
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    .check:disabled {
+      opacity: 0.65;
+      cursor: default;
+    }
+
+    .task-main {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .task-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      transition: color 0.15s ease;
+    }
+
+    .task-row.done .task-name {
+      color: var(--text-secondary);
+      text-decoration: line-through;
+      text-decoration-color: var(--text-muted);
+    }
+
+    .task-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--silver);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%;
+      background: var(--accent);
+      color: var(--accent-ink);
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      margin-top: 16px;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-3);
+      border-color: var(--border-strong);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    /* Celebration Banner */
+    .celebration-box {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      text-align: left;
+    }
+
+    .celebration-box.show {
+      display: block;
+    }
+
+    .celebration-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 4px;
+    }
+
+    .rest-box {
+      display: none;
+      text-align: center;
+      padding: 28px 12px;
+    }
+
+    .rest-box.show {
+      display: block;
+    }
+
+    /* Planner View */
+    .section-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 4px 0 4px;
+    }
+
+    .planner-day {
+      padding: 15px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .planner-day:last-child {
+      border-bottom: none;
+    }
+
+    .planner-day-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .planner-day-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .planner-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .planner-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .planner-item-info {
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+
+    .planner-item-name {
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .planner-item-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      color: var(--silver);
+      background: var(--surface-3);
+      white-space: nowrap;
+    }
+
+    .badge-verified {
+      border-color: #52525b;
+      color: #fafafa;
+      background: #27272a;
+    }
+
+    .badge-search {
+      border-color: #3f3f46;
+      color: #a1a1aa;
+      background: #18181b;
+    }
+
+    /* Calendar */
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 14px 0 12px;
+    }
+
+    .cal-month {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      text-align: center;
+    }
+
+    .cal-dow {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      padding: 4px 0 6px;
+    }
+
+    .cal-cell {
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      border-radius: 10px;
+      min-height: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .cal-cell.selected {
+      border-color: var(--accent);
+      background: var(--surface-3);
+    }
+
+    .cal-cell.rest {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+
+    .cal-cell.future {
+      opacity: 0.45;
+    }
+
+    .cal-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: transparent;
+    }
+
+    .cal-cell.complete .cal-dot {
+      background: var(--accent);
+    }
+
+    .cal-cell.partial .cal-dot {
+      border: 1.5px solid var(--silver);
+      background: transparent;
+    }
+
+    .cal-cell.missed .cal-dot {
+      width: 8px;
+      height: 2px;
+      border-radius: 1px;
+      background: var(--text-muted);
+    }
+
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 12px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .cal-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .detail-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Weight Tracking */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat-tile {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-top: 3px;
+    }
+
+    .weight-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    @media (max-width: 440px) {
+      .weight-form {
+        grid-template-columns: 1fr 1fr;
+      }
+      .weight-form button {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .input-field {
+      width: 100%;
+      min-width: 0;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--silver);
+    }
+
+    .chart-wrap {
+      margin-top: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 10px 8px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 170px;
+      display: block;
+      overflow: visible;
+    }
+
+    .weight-list {
+      margin-top: 12px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .weight-entry {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .weight-entry:last-child {
+      border-bottom: none;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      background: rgba(9, 9, 11, 0.92);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 18px;
+      cursor: pointer;
+      border-radius: 10px;
+      transition: color 0.15s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--text);
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+      }
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 540px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 4px 0 0;
+    }
+
+    .modal-section {
+      margin-top: 14px;
+    }
+
+    .modal-section h4 {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin: 0 0 6px;
+    }
+
+    .modal-section ul {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--silver);
+    }
+
+    .modal-section li {
+      margin-bottom: 4px;
+    }
+
+    .tutorial-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-top: 14px;
+      text-decoration: none;
+    }
+
+    .tutorial-card:hover {
+      border-color: var(--border-strong);
+    }
+
+    .form-group {
+      margin-top: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(82px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: var(--accent-ink);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 60;
+      display: none;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .backup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-group" style="gap: 13px;">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#fafafa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">FORMA</div>
+          <div class="brand-sub">TRAIN WITH INTENT</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- TODAY VIEW -->
+    <section id="todayView" class="view active">
+      <div class="hero-date" id="todayDateText"></div>
+      <h1 class="hero-title" id="todayDayTitle">Today</h1>
+      <div class="hero-focus" id="todayFocusText"></div>
+
+      <div class="card">
+        <div class="row-between">
+          <span class="eyebrow">Session Completion</span>
+          <span class="small" id="todayCounter">0 / 0 completed</span>
+        </div>
+        <div class="row-between" style="align-items: flex-end; margin-top: 8px;">
+          <div class="pct-display" id="todayPct">0%</div>
+          <div class="small" id="todayStatusHint">Strength first, treadmill last.</div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="todayProgressBar"></div>
+        </div>
+
+        <div class="timer-bar" id="restTimerBar">
+          <div>
+            <div class="eyebrow" style="font-size: 10px;">Rest Timer (60–90s)</div>
+            <div class="timer-readout" id="timerReadout">01:15</div>
+          </div>
+          <div class="timer-controls">
+            <button class="btn-mini" type="button" data-sec="60">60s</button>
+            <button class="btn-mini active" type="button" data-sec="75">75s</button>
+            <button class="btn-mini" type="button" data-sec="90">90s</button>
+            <button class="btn-mini" type="button" id="timerToggleBtn">Start</button>
+          </div>
+        </div>
+
+        <div id="todayChecklist"></div>
+
+        <div class="rest-box" id="todayRestBox">
+          <div class="eyebrow">Sunday · Rest Day</div>
+          <h3 style="margin: 8px 0 6px; font-size: 20px;">Scheduled Recovery</h3>
+          <p class="small" style="max-width: 360px; margin: 0 auto;">No gym session or treadmill walk today. Muscle repair and sustainable fat-loss consistency depend on planned rest.</p>
+        </div>
+
+        <button class="btn-primary" id="recordWorkoutBtn" type="button">Record Today's Workout</button>
+        <div class="row-between" style="margin-top: 10px;" id="todayFooterRow">
+          <span class="small" id="todaySaveHint">Saved locally only when you press Record.</span>
+          <button class="btn-ghost" id="unlockTodayBtn" type="button" style="display: none;">Edit Record</button>
+        </div>
+
+        <div class="celebration-box" id="celebrationBox">
+          <div class="eyebrow" id="celebrationBadge">Recorded</div>
+          <h3 class="celebration-title" id="celebrationTitle"></h3>
+          <p class="small" id="celebrationText" style="margin: 0;"></p>
+        </div>
+      </div>
+
+      <div class="card card-tight">
+        <div class="eyebrow">Beginner Guidelines</div>
+        <p class="small" style="margin: 6px 0 0;">
+          Start with 2 sets of 10–12 reps (or 20–30s core holds) leaving 2–3 reps in reserve. Keep knee movements within a comfortable, pain-free range. Tap any exercise for form cues and tutorial links.
+        </p>
+      </div>
+    </section>
+
+    <!-- PLANNER VIEW -->
+    <section id="plannerView" class="view">
+      <div class="row-between">
+        <div>
+          <div class="eyebrow">Weekly Programme</div>
+          <h2 class="section-title">6-Day Split</h2>
+        </div>
+        <button class="btn-ghost" id="resetPlanBtn" type="button">Reset Defaults</button>
+      </div>
+      <p class="small" style="margin-top: 2px;">Strict order: Strength &rarr; Core (where applicable) &rarr; 20-minute treadmill walk. Tap an exercise for instructions or use the edit icon to substitute.</p>
+
+      <div class="card" id="plannerList"></div>
+
+      <div class="card card-tight">
+        <div class="eyebrow">Progression &amp; Safety</div>
+        <ul class="small" style="margin: 8px 0 0; padding-left: 18px;">
+          <li>Rest 60–90 seconds between sets; avoid training to failure.</li>
+          <li>Add the smallest weight increment only when all prescribed reps are smooth and pain-free.</li>
+          <li>Overall fat loss comes from consistent training, daily movement, and sustainable nutrition—no single exercise targets belly or hip fat.</li>
+          <li>If an exercise causes sharp or worsening knee discomfort, use the edit button to switch to a comfortable alternative.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- HISTORY VIEW -->
+    <section id="historyView" class="view">
+      <div class="eyebrow">Consistency &amp; Metrics</div>
+      <h2 class="section-title">History</h2>
+
+      <!-- Calendar Card -->
+      <div class="card">
+        <div class="row-between">
+          <span class="eyebrow">Workout Calendar</span>
+          <span class="small" id="calStreakText"></span>
+        </div>
+        <div class="cal-header">
+          <button class="btn-ghost" id="calPrevBtn" type="button">&lsaquo; Prev</button>
+          <div class="cal-month" id="calMonthLabel"></div>
+          <button class="btn-ghost" id="calNextBtn" type="button">Next &rsaquo;</button>
+        </div>
+        <div class="cal-grid" id="calendarGrid"></div>
+        <div class="cal-legend">
+          <span><i class="cal-dot" style="background: var(--accent);"></i>Completed (100%)</span>
+          <span><i class="cal-dot" style="border: 1.5px solid var(--silver);"></i>Partial</span>
+          <span><i class="cal-dot" style="width:8px;height:2px;border-radius:1px;background:var(--text-muted);"></i>Missed</span>
+          <span><i class="cal-dot" style="border:1px solid var(--border-strong);border-radius:2px;"></i>Rest (Sun)</span>
+        </div>
+        <div class="detail-box" id="calendarDetail"></div>
+      </div>
+
+      <!-- Weight Tracking Card -->
+      <div class="card">
+        <div class="row-between">
+          <div>
+            <div class="eyebrow">Weight Tracking</div>
+            <div class="small">Scheduled check-ins: Mondays &amp; Thursdays</div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <div class="eyebrow" style="font-size: 10px;">Starting Weight</div>
+            <div class="stat-val" id="statStartWeight">&mdash;</div>
+          </div>
+          <div class="stat-tile">
+            <div class="eyebrow" style="font-size: 10px;">Latest Weight</div>
+            <div class="stat-val" id="statLatestWeight">&mdash;</div>
+          </div>
+          <div class="stat-tile">
+            <div class="eyebrow" style="font-size: 10px;">Total Change</div>
+            <div class="stat-val" id="statTotalChange">&mdash;</div>
+          </div>
+          <div class="stat-tile">
+            <div class="eyebrow" style="font-size: 10px;">Avg Weekly Change</div>
+            <div class="stat-val" id="statWeeklyChange">&mdash;</div>
+          </div>
+        </div>
+
+        <div class="weight-form">
+          <input class="input-field" id="weightDateInput" type="date" aria-label="Weight measurement date">
+          <input class="input-field" id="weightKgInput" type="number" min="30" max="300" step="0.1" placeholder="Weight (kg)" aria-label="Weight in kg">
+          <button class="btn-secondary" id="saveWeightBtn" type="button">Save</button>
+        </div>
+        <div class="small" id="weightFormHint" style="margin-top: 6px;">Entries are permitted for Monday and Thursday dates only.</div>
+
+        <div class="chart-wrap">
+          <svg class="chart-svg" id="weightTrendSvg" viewBox="0 0 340 170" role="img" aria-label="Weight trend chart"></svg>
+        </div>
+
+        <div class="weight-list" id="weightEntriesList"></div>
+      </div>
+
+      <!-- Excel Backup & Restore Card -->
+      <div class="card">
+        <div class="eyebrow">Backup &amp; Restoration</div>
+        <p class="small" style="margin: 6px 0 0;">
+          All workout records, planner edits, and weight entries are stored locally in IndexedDB on this device. Export a multi-sheet Excel (<code>.xlsx</code>) backup regularly.
+        </p>
+        <div class="backup-grid">
+          <button class="btn-secondary" id="exportXlsxBtn" type="button">Export Excel (.xlsx)</button>
+          <button class="btn-secondary" id="importBackupBtn" type="button">Import / Restore</button>
+        </div>
+        <input id="importFileInput" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,.json,application/json" hidden>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <button class="nav-btn active" type="button" data-tab="today">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+      <span>Today</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="planner">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="4" width="16" height="16" rx="3"/>
+        <path d="M8 9h8M8 13h8M8 17h5"/>
+      </svg>
+      <span>Planner</span>
+    </button>
+    <button class="nav-btn" type="button" data-tab="history">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+        <path d="M3 3v5h5M12 7v5l3 2"/>
+      </svg>
+      <span>History</span>
+    </button>
+  </nav>
+
+  <!-- Exercise Info Modal -->
+  <div class="modal-backdrop" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <span class="badge" id="infoModalCat">Strength</span>
+          <h3 class="modal-title" id="infoModalTitle">Exercise</h3>
+          <div class="small" id="infoModalPrescription" style="margin-top: 3px;"></div>
+        </div>
+        <button class="btn-ghost" type="button" data-close="infoModal">Close</button>
+      </div>
+      <div class="modal-section">
+        <h4>Target Muscles</h4>
+        <p class="small" id="infoModalMuscles" style="margin: 0; color: var(--text);"></p>
+      </div>
+      <div class="modal-section">
+        <h4>Technique Instructions</h4>
+        <ul id="infoModalTechnique"></ul>
+      </div>
+      <div class="modal-section">
+        <h4>Common Mistakes</h4>
+        <ul id="infoModalMistakes"></ul>
+      </div>
+      <div class="modal-section" id="infoModalKneeWrap">
+        <h4>Knee-Comfort &amp; Alternative Note</h4>
+        <p class="small" id="infoModalKnee" style="margin: 0;"></p>
+      </div>
+      <a class="tutorial-card" id="infoModalTutorialLink" href="#" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="badge" id="infoModalTutorialBadge">Verified Video</div>
+          <div style="font-size: 13px; font-weight: 600; margin-top: 5px;" id="infoModalTutorialTitle">Watch Tutorial on YouTube</div>
+        </div>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M7 17L17 7M7 7h10v10"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- Exercise Edit / Substitute Modal -->
+  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Customize Exercise</div>
+          <h3 class="modal-title" id="editModalTitle">Edit or Substitute</h3>
+        </div>
+        <button class="btn-ghost" type="button" data-close="editModal">Cancel</button>
+      </div>
+      <div class="form-group">
+        <label for="editPresetSelect">Quick Substitute (Optional)</label>
+        <select class="input-field" id="editPresetSelect"></select>
+      </div>
+      <div class="form-group">
+        <label for="editNameInput">Exercise Name</label>
+        <input class="input-field" id="editNameInput" type="text">
+      </div>
+      <div class="stats-grid" style="margin-top: 10px;">
+        <div class="form-group" style="margin-top: 0;">
+          <label for="editSetsInput">Sets</label>
+          <input class="input-field" id="editSetsInput" type="number" min="1" max="6">
+        </div>
+        <div class="form-group" style="margin-top: 0;">
+          <label for="editRepsInput">Reps / Hold</label>
+          <input class="input-field" id="editRepsInput" type="text" placeholder="e.g. 10-12 or 20-30s">
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="editMusclesInput">Target Muscles</label>
+        <input class="input-field" id="editMusclesInput" type="text">
+      </div>
+      <button class="btn-primary" id="saveEditExerciseBtn" type="button">Save Changes</button>
+    </div>
+  </div>
+
+  <!-- Restore Preview Modal -->
+  <div class="modal-backdrop" id="restoreModal" role="dialog" aria-modal="true" aria-labelledby="restoreModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Backup Validation</div>
+          <h3 class="modal-title" id="restoreModalTitle">Restore Preview</h3>
+        </div>
+        <button class="btn-ghost" type="button" data-close="restoreModal">Cancel</button>
+      </div>
+      <div id="restorePreviewBody" style="margin-top: 12px;"></div>
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 16px;">
+        <button class="btn-primary" id="restoreMergeBtn" type="button" style="margin-top: 0;">Merge &amp; Preserve Existing Records</button>
+        <button class="btn-secondary" id="restoreOverwriteBtn" type="button">Overwrite Matching Dates</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Past / Missed Date Workout Modal -->
+  <div class="modal-backdrop" id="pastWorkoutModal" role="dialog" aria-modal="true" aria-labelledby="pastWorkoutTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow" id="pastWorkoutDateLabel">Date</div>
+          <h3 class="modal-title" id="pastWorkoutTitle">Log Workout</h3>
+          <div class="small" id="pastWorkoutPctLabel" style="margin-top: 3px;">0% completed</div>
+        </div>
+        <button class="btn-ghost" type="button" data-close="pastWorkoutModal">Cancel</button>
+      </div>
+      <div id="pastWorkoutChecklist" style="margin-top: 8px;"></div>
+      <button class="btn-primary" id="savePastWorkoutBtn" type="button">Save Workout</button>
+    </div>
+  </div>
+
+  <!-- Confirm Action Modal (Replaces native confirm/alert) -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Confirm Action</div>
+          <h3 class="modal-title" id="confirmModalTitle">Are you sure?</h3>
+        </div>
+        <button class="btn-ghost" type="button" data-close="confirmModal">Cancel</button>
+      </div>
+      <p class="small" id="confirmModalText" style="margin-top: 12px;"></p>
+      <button class="btn-primary" id="confirmModalOkBtn" type="button">Confirm</button>
+    </div>
+  </div>
+
+  <!-- Install / PWA Guide Modal -->
+  <div class="modal-backdrop" id="installModal" role="dialog" aria-modal="true" aria-labelledby="installModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div>
+          <div class="eyebrow">Android Chrome PWA</div>
+          <h3 class="modal-title" id="installModalTitle">Install FORMA</h3>
+        </div>
+        <button class="btn-ghost" type="button" data-close="installModal">Close</button>
+      </div>
+      <div id="installModalBody" class="small" style="margin-top: 12px;">
+        <p style="margin-top: 0;">When hosted over HTTPS (such as GitHub Pages or Netlify), FORMA installs directly to your Android home screen and works offline.</p>
+        <ol style="padding-left: 18px; margin: 8px 0;">
+          <li>Open the hosted HTTPS URL in <strong>Google Chrome</strong> on Android.</li>
+          <li>If an <strong>Install App</strong> prompt appears, tap <strong>Install</strong>.</li>
+          <li>If Chrome does not show an automatic prompt, tap the <strong>&#8942;</strong> menu (top-right) and select <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li>
+          <li>Launch from your home screen icon—it opens in standalone mode without browser tabs.</li>
+        </ol>
+        <p style="margin-bottom: 0; color: var(--text-muted);">Note: Browser storage is tied to the site origin. Export an Excel backup before clearing site data or switching devices.</p>
+        <div id="pwaDiagBox" style="margin-top:12px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-2);font-size:11px;color:var(--silver);">Checking PWA status...</div>
+      </div>
+      <button class="btn-primary" id="triggerInstallPromptBtn" type="button" style="display: none;">Install Now</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Saved</div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. VERIFIED EXERCISE LIBRARY & 6-DAY BEGINNER PROGRAMME
+      // =========================================================================
+      const EXERCISE_LIBRARY = {
+        'Leg press': {
+          category: 'Strength',
+          muscles: 'Quadriceps, glutes, adductors',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Set the backrest low enough to allow comfortable knee flexion without your lower back lifting off the pad.',
+            'Place feet shoulder-width apart near the middle of the platform with toes turned slightly out.',
+            'Lower the sled under control until knees reach ~90° (or your comfortable pain-free depth), then press through mid-foot and heels.',
+            'Keep a slight soft bend in the knees at the top—never snap or lock out.'
+          ],
+          mistakes: [
+            'Letting knees cave inward during the press.',
+            'Allowing lower back or glutes to curl off the seat at the bottom.',
+            'Locking knees forcefully at the top.'
+          ],
+          kneeNote: 'For knee discomfort, place feet slightly higher on the platform and stop at a comfortable, pain-free depth. Alternative: Glute bridge or Cable pull-through.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=EotSw18oR9w',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — The Perfect Leg Press'
+        },
+        'Seated leg curl': {
+          category: 'Strength',
+          muscles: 'Hamstrings',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Position the ankle pad just above your heels (Achilles area), not high on the calves.',
+            'Align the knee joint with the machine pivot point and lock the lap pad snugly.',
+            'Sit upright or lean slightly forward while gripping the handles, then curl your heels back smoothly.',
+            'Control the return for 2 seconds without letting the weight stack slam.'
+          ],
+          mistakes: [
+            'Lifting hips off the seat to force extra range.',
+            'Leaning far back, which reduces hamstring stretch.',
+            'Rushing the lowering phase.'
+          ],
+          kneeNote: 'Generally knee-friendly; adjust the shin pad so there is no pressure directly on the knee joint.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=_lgE0gPvbik',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — Leg Curl Form Tips'
+        },
+        'Hip thrust': {
+          category: 'Strength',
+          muscles: 'Gluteus maximus, hamstrings',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Rest your upper back (just below the shoulder blades) against the bench or machine pad.',
+            'Plant feet shoulder-width apart so shins are roughly vertical (90° knee angle) at the top.',
+            'Keep your chin tucked slightly and gaze forward.',
+            'Drive through your heels to extend your hips until your torso is parallel to the floor, squeezing glutes without arching the lower back.'
+          ],
+          mistakes: [
+            'Placing feet too close (quads take over) or too far (hamstrings cramp).',
+            'Hyperextending the lower back at the top instead of tucking the pelvis.',
+            'Tilting the head backward.'
+          ],
+          kneeNote: 'Very knee-friendly when shins are vertical at the top. Alternative: Glute bridge on the floor.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=sxOrVuCvWq4',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — The Perfect Machine Hip Thrust'
+        },
+        'Leg extension': {
+          category: 'Strength',
+          muscles: 'Quadriceps',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Align your knees with the machine’s pivot point and position the shin pad just above your ankles.',
+            'Grip the side handles firmly to keep your hips planted on the seat.',
+            'Extend your legs smoothly with control, pausing briefly near the top, then lower slowly.'
+          ],
+          mistakes: [
+            'Swinging the torso or lifting hips to kick the weight up.',
+            'Misaligning the knee with the machine pivot.',
+            'Forcing full lock if the kneecap feels irritated.'
+          ],
+          kneeNote: 'If you feel front-of-knee discomfort, use lighter weight and work only in the pain-free upper-to-mid range, or substitute with Glute bridge.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=iQ92TuvBqRo',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — The Perfect Leg Extension'
+        },
+        'Standing calf raise': {
+          category: 'Strength',
+          muscles: 'Gastrocnemius, soleus (calves)',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Stand with the balls of your feet on the step edge and heels free to lower.',
+            'Lower your heels slowly for a full stretch at the bottom and pause 1 second.',
+            'Press up smoothly onto your toes, keeping knees softly straight without bouncing.'
+          ],
+          mistakes: [
+            'Bouncing rapidly at the bottom using Achilles tendon momentum.',
+            'Cutting the bottom stretch short.'
+          ],
+          kneeNote: 'Keep a micro-bend in the knees (do not hyperextend) to avoid joint strain.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=wdOkFomQNp8',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — Build Bigger Calves'
+        },
+        'Machine chest press': {
+          category: 'Strength',
+          muscles: 'Pectorals (chest), anterior deltoids, triceps',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Adjust the seat so the handles align with mid-chest.',
+            'Pull your shoulder blades back and down against the backrest and keep elbows slightly below shoulder height.',
+            'Press smoothly forward without letting your shoulders roll off the pad, then lower under control.'
+          ],
+          mistakes: [
+            'Flaring elbows straight out at 90° to the torso.',
+            'Shrugging shoulders up toward the ears.',
+            'Letting shoulders roll forward at lockout.'
+          ],
+          kneeNote: 'Upper-body seated movement; plant feet comfortably on the floor.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=Qu7-ceCvq7w',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — The Perfect Machine Chest Press'
+        },
+        'Lat pulldown': {
+          category: 'Strength',
+          muscles: 'Latissimus dorsi, upper back, biceps',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Grip the bar slightly wider than shoulder width and lock your thighs under the pad.',
+            'Allow your shoulders to rise slightly at the top for a full lat stretch.',
+            'Lean back slightly, depress your shoulders, and drive your elbows down toward your sides to bring the bar to your upper chest/collarbone.'
+          ],
+          mistakes: [
+            'Using a very narrow grip or pulling behind the neck.',
+            'Swinging the torso excessively to heave the weight.',
+            'Shrugging shoulders at the bottom of the pull.'
+          ],
+          kneeNote: 'Upper-body seated movement; no knee load.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=7jBmlCq5QzQ',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — Do Lat Pulldowns Like This'
+        },
+        'Seated cable row': {
+          category: 'Strength',
+          muscles: 'Mid-back (rhomboids, middle traps), lats, rear delts',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Sit tall with knees slightly bent and feet braced securely.',
+            'Keep shoulders down and chest lifted; pull the handle toward your belly button while keeping elbows tucked close to your sides.',
+            'Squeeze your shoulder blades together briefly, then extend arms slowly forward.'
+          ],
+          mistakes: [
+            'Pulling too high toward the chest (shifts work to upper traps/biceps).',
+            'Rounding the lower back or rocking back and forth with momentum.'
+          ],
+          kneeNote: 'Keep knees comfortably bent on the footplate.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=qD1WZ5pSuvk',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — Cable Row Form Tips'
+        },
+        'Dumbbell shoulder press': {
+          category: 'Strength',
+          muscles: 'Anterior & lateral deltoids, triceps',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Set an adjustable bench to ~70° (just shy of vertical) and press your back firmly into the pad.',
+            'Keep elbows slightly in front of your torso (scapular plane) rather than flared straight out.',
+            'Press dumbbells overhead without clanging them together, keeping shoulders down away from your ears.'
+          ],
+          mistakes: [
+            'Setting the bench at a strict 90° and flaring elbows wide.',
+            'Arching the lower back excessively.',
+            'Cutting the lowering phase short.'
+          ],
+          kneeNote: 'Seated upper-body exercise; no knee load.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=k6tzKisR3NY',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — The Perfect Dumbbell Shoulder Press'
+        },
+        'Triceps pushdown': {
+          category: 'Strength',
+          muscles: 'Triceps brachii',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Stand with a slight forward lean, shoulders depressed, and upper arms pinned close to your sides.',
+            'Keep wrists neutral and press the bar or rope down until your elbows extend fully.',
+            'Control the return up to ~90° elbow bend without letting your elbows drift forward.'
+          ],
+          mistakes: [
+            'Using shoulders and body weight to push the cable down.',
+            'Flaring elbows outward or bending wrists backward.'
+          ],
+          kneeNote: 'Standing upper-body exercise; keep a soft stance.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=1FjkhpZsaxc',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — The Perfect Triceps Pushdown'
+        },
+        'Dumbbell biceps curl': {
+          category: 'Strength',
+          muscles: 'Biceps brachii, brachialis',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Stand tall with shoulders down and elbows tucked close to your sides.',
+            'With palms facing forward (supinated), curl the dumbbells up smoothly without swinging your upper arms forward.',
+            'Lower slowly to full arm extension.'
+          ],
+          mistakes: [
+            'Swinging the torso or letting elbows travel far forward.',
+            'Shrugging the shoulders during the curl.'
+          ],
+          kneeNote: 'Standing or seated upper-body exercise.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=MKWBV29S6c0',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — Perfect Bicep Curl Form Tips'
+        },
+        'Hip abduction machine': {
+          category: 'Strength',
+          muscles: 'Gluteus medius, gluteus minimus, outer hip',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Sit upright against the backrest with the outer thigh pads resting comfortably.',
+            'Push your knees outward smoothly against the pads, pause for 1 second at full contraction, and return slowly.'
+          ],
+          mistakes: [
+            'Using momentum to slam the pads open and closed.',
+            'Lifting off the seat with heavy weight.'
+          ],
+          kneeNote: 'Very knee-friendly; pad pressure sits on the outer thigh above the knee.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=tu4o4quPv2k',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — Hip Abduction Machine'
+        },
+        'Glute kickback machine': {
+          category: 'Strength',
+          muscles: 'Gluteus maximus, hamstrings',
+          sets: 2,
+          reps: '10–12 each side',
+          technique: [
+            'Brace your torso comfortably against the support pad and keep a neutral spine.',
+            'Drive your working leg back smoothly through the heel, squeezing the glute at the top without arching your lower back.',
+            'Return slowly under control.'
+          ],
+          mistakes: [
+            'Hyperextending the lower back to swing the leg higher.',
+            'Rushing reps with momentum.'
+          ],
+          kneeNote: 'Low knee stress; keep a comfortable soft bend in the standing leg.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=UbOcViik3hk',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — Glute Kickback Variations'
+        },
+        'Dead bug': {
+          category: 'Core',
+          muscles: 'Deep core (transverse abdominis), rectus abdominis, pelvic stability',
+          sets: 2,
+          reps: '10–12 (5–6 each side)',
+          technique: [
+            'Lie on your back with knees bent 90° over your hips and arms reaching straight up.',
+            'Gently press your lower back flat against the mat.',
+            'Slowly extend one heel toward the floor and the opposite arm overhead, exhaling as you move, then return and switch sides.'
+          ],
+          mistakes: [
+            'Letting the lower back arch off the floor as the leg lowers.',
+            'Moving too fast without breathing.'
+          ],
+          kneeNote: 'Zero knee load; if hip flexors feel tight, do not lower the foot all the way to the floor.',
+          tutorialUrl: 'https://www.youtube.com/results?search_query=Dead+bug+DeltaBolic+Andrew+Kwong',
+          tutorialType: 'search',
+          tutorialLabel: 'YouTube Search: Dead bug (DeltaBolic / Andrew Kwong)'
+        },
+        'Pallof press': {
+          category: 'Core',
+          muscles: 'Obliques, transverse abdominis, anti-rotation core',
+          sets: 2,
+          reps: '10–12 each side',
+          technique: [
+            'Set a cable handle at chest height, stand sideways to the machine, and hold the handle at your sternum with both hands.',
+            'Step out slightly for tension, brace your core and glutes, and press your hands straight forward.',
+            'Hold 1–2 seconds resisting rotation, then return to chest.'
+          ],
+          mistakes: [
+            'Letting the cable twist your torso toward the stack.',
+            'Shrugging shoulders up while pressing.'
+          ],
+          kneeNote: 'Keep knees softly bent in an athletic stance.',
+          tutorialUrl: 'https://www.youtube.com/results?search_query=Pallof+press+DeltaBolic+Andrew+Kwong',
+          tutorialType: 'search',
+          tutorialLabel: 'YouTube Search: Pallof press (DeltaBolic / Andrew Kwong)'
+        },
+        'Side plank': {
+          category: 'Core',
+          muscles: 'Obliques, quadratus lumborum, glute medius',
+          sets: 2,
+          reps: '20–30s hold each side',
+          technique: [
+            'Lie on your side with your elbow stacked directly under your shoulder.',
+            'Lift your hips until your body forms a straight line from head to heels (or bend bottom knee for a beginner regression).',
+            'Brace your core and breathe steadily for 20–30 seconds.'
+          ],
+          mistakes: [
+            'Letting hips sag toward the floor.',
+            'Rolling the top shoulder forward.'
+          ],
+          kneeNote: 'If lateral knee pressure bothers you, perform with the bottom knee bent on a folded mat.',
+          tutorialUrl: 'https://www.youtube.com/results?search_query=Side+plank+DeltaBolic+Andrew+Kwong',
+          tutorialType: 'search',
+          tutorialLabel: 'YouTube Search: Side plank (DeltaBolic / Andrew Kwong)'
+        },
+        'Light dumbbell Romanian deadlift': {
+          category: 'Strength',
+          muscles: 'Hamstrings, glutes, spinal erectors',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Stand with feet hip-width apart holding light dumbbells in front of your thighs.',
+            'Keep a soft, fixed bend in your knees and a flat neutral back.',
+            'Push your hips straight back (hinging at the hips) while keeping dumbbells close to your legs until you feel a hamstring stretch, then drive hips forward to stand.'
+          ],
+          mistakes: [
+            'Rounding the lower back to reach lower.',
+            'Squatting down instead of hinging the hips back.',
+            'Letting dumbbells drift away from the legs.'
+          ],
+          kneeNote: 'Minimal knee bend makes this very knee-friendly. Keep weight light while learning the hip hinge. Alternative: Cable pull-through.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=hu3jRvTc_po',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — The Perfect Dumbbell Romanian Deadlift'
+        },
+        'Glute bridge': {
+          category: 'Strength',
+          muscles: 'Gluteus maximus, hamstrings',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Lie on your back with knees bent and feet flat on the floor hip-width apart.',
+            'Drive through your heels to lift your hips until thighs and torso align, squeezing glutes at the top for 1 second.',
+            'Lower slowly with control.'
+          ],
+          mistakes: [
+            'Overarching the lower back at the top.',
+            'Pushing through the toes instead of the heels.'
+          ],
+          kneeNote: 'Very knee-friendly; adjust foot distance so shins are vertical at the top.',
+          tutorialUrl: 'https://www.youtube.com/results?search_query=Glute+bridge+DeltaBolic+Andrew+Kwong',
+          tutorialType: 'search',
+          tutorialLabel: 'YouTube Search: Glute bridge (DeltaBolic / Andrew Kwong)'
+        },
+        'Incline chest press': {
+          category: 'Strength',
+          muscles: 'Upper pectorals, anterior deltoids, triceps',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Set the bench to ~30° incline (or use the incline chest press machine).',
+            'Pull shoulder blades back and down, keep chest lifted, and keep elbows slightly tucked below shoulder level.',
+            'Press smoothly upward/forward and lower under control.'
+          ],
+          mistakes: [
+            'Setting the incline too steep (45°+), turning it into a shoulder press.',
+            'Flaring elbows wide.'
+          ],
+          kneeNote: 'Upper-body seated press; no knee load.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=8fXfwG4ftaQ',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — The Perfect Incline Dumbbell Chest Press'
+        },
+        'Neutral-grip lat pulldown': {
+          category: 'Strength',
+          muscles: 'Latissimus dorsi, mid-back, brachialis',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Use a neutral-grip attachment (palms facing each other) and secure thighs under the pad.',
+            'Lean back slightly so your forearms stay aligned with the cable path.',
+            'Drive elbows down toward your hips, pausing briefly at the chest, then control the stretch up.'
+          ],
+          mistakes: [
+            'Sitting completely upright and letting elbows flare forward (biceps take over).',
+            'Using body momentum to pull the stack.'
+          ],
+          kneeNote: 'Upper-body seated pull; no knee load.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=JYXL4SKCQzA',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — Neutral-Grip Pulldown Form'
+        },
+        'Dumbbell lateral raise': {
+          category: 'Strength',
+          muscles: 'Lateral deltoids (side shoulders)',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Hold light dumbbells with a slight elbow bend and lean slightly forward.',
+            'Keep shoulders depressed and raise dumbbells out in the scapular plane (~30° forward of your sides) to shoulder height.',
+            'Lower slowly without dropping the weights.'
+          ],
+          mistakes: [
+            'Shrugging traps up toward the ears.',
+            'Swinging heavy weights with the lower back.'
+          ],
+          kneeNote: 'Standing upper-body isolation; keep a soft stance.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=Kl3LEzQ5Zqs',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — The Perfect Lateral Raise'
+        },
+        'Face pull': {
+          category: 'Strength',
+          muscles: 'Rear deltoids, mid/lower traps, external rotators',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Set a rope attachment at upper-chest or eye height and grip with thumbs pointing toward you.',
+            'Step back into a stable stance (or kneel), keep shoulders down, and pull the rope toward your eyes/forehead while separating your hands.',
+            'Keep elbows roughly at ear/shoulder height and return under control.'
+          ],
+          mistakes: [
+            'Pulling too low toward the chest with dropped elbows.',
+            'Shrugging the upper traps.'
+          ],
+          kneeNote: 'Perform standing if kneeling causes knee discomfort.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=ywQsaOTRjzM',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — Do Face Pulls Like This'
+        },
+        'Hammer curl': {
+          category: 'Strength',
+          muscles: 'Brachialis, brachioradialis, biceps',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Hold dumbbells with a neutral grip (palms facing your sides).',
+            'Keep elbows pinned close to your torso and shoulders relaxed.',
+            'Curl smoothly up and lower under control.'
+          ],
+          mistakes: [
+            'Swinging elbows forward or using torso momentum.'
+          ],
+          kneeNote: 'Upper-body isolation; no knee load.',
+          tutorialUrl: 'https://www.youtube.com/watch?v=_aoad2yuP5w',
+          tutorialType: 'verified',
+          tutorialLabel: 'Andrew Kwong (DeltaBolic) — Dumbbell Curl Variations'
+        },
+        'Cable pull-through': {
+          category: 'Strength',
+          muscles: 'Glutes, hamstrings',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Set a rope at the lowest pulley, face away from the machine, and hold the rope between your legs.',
+            'Step forward for light tension, keep a soft knee bend and flat back, and push your hips back into a hinge.',
+            'Drive your hips forward smoothly to stand tall and squeeze your glutes.'
+          ],
+          mistakes: [
+            'Squatting instead of hip-hinging.',
+            'Pulling with the arms instead of driving through the hips.'
+          ],
+          kneeNote: 'Very knee-friendly hip-hinge movement with minimal knee flexion.',
+          tutorialUrl: 'https://www.youtube.com/results?search_query=Cable+pull-through+DeltaBolic+Andrew+Kwong',
+          tutorialType: 'search',
+          tutorialLabel: 'YouTube Search: Cable pull-through (DeltaBolic / Andrew Kwong)'
+        },
+        'Bird dog': {
+          category: 'Core',
+          muscles: 'Deep core, spinal stabilizers, glutes',
+          sets: 2,
+          reps: '10–12 (5–6 each side)',
+          technique: [
+            'Start on hands and knees (use a thick mat under knees) with wrists under shoulders and knees under hips.',
+            'Brace your core, extend one arm forward and the opposite leg straight back without twisting your hips.',
+            'Pause 1 second, return slowly, and alternate sides.'
+          ],
+          mistakes: [
+            'Arching the lower back when kicking the leg too high.',
+            'Rotating the pelvis.'
+          ],
+          kneeNote: 'If kneeling on a mat is uncomfortable for your knees, substitute with Dead bug.',
+          tutorialUrl: 'https://www.youtube.com/results?search_query=Bird+dog+DeltaBolic+Andrew+Kwong',
+          tutorialType: 'search',
+          tutorialLabel: 'YouTube Search: Bird dog (DeltaBolic / Andrew Kwong)'
+        },
+        'Reverse crunch': {
+          category: 'Core',
+          muscles: 'Lower rectus abdominis, obliques',
+          sets: 2,
+          reps: '10–12',
+          technique: [
+            'Lie on your back with knees bent ~90° and hands flat on the floor by your sides.',
+            'Engage your lower abs to curl your pelvis slightly off the mat, bringing knees gently toward your chest.',
+            'Lower your hips slowly without letting your lower back arch.'
+          ],
+          mistakes: [
+            'Swinging legs with momentum instead of curling the pelvis.',
+            'Dropping legs too low and straining the lower back.'
+          ],
+          kneeNote: 'Zero knee joint load.',
+          tutorialUrl: 'https://www.youtube.com/results?search_query=Reverse+crunch+DeltaBolic+Andrew+Kwong',
+          tutorialType: 'search',
+          tutorialLabel: 'YouTube Search: Reverse crunch (DeltaBolic / Andrew Kwong)'
+        },
+        '20-minute treadmill walk': {
+          category: 'Final Activity',
+          muscles: 'Cardiovascular endurance, lower-body stamina',
+          sets: 1,
+          reps: '20 minutes',
+          technique: [
+            'Perform as the FINAL activity after all strength and core exercises.',
+            'Walk at a steady, conversational pace (0–2% incline if knees feel sensitive).',
+            'Maintain upright posture without holding tightly onto the console.'
+          ],
+          mistakes: [
+            'Walking before strength training.',
+            'Setting incline or speed too high when joints feel fatigued.'
+          ],
+          kneeNote: 'Keep incline flat (0–1%) and pace comfortable if your knees feel tired. Stop if pain increases.',
+          tutorialUrl: 'https://www.youtube.com/results?search_query=Treadmill+walk+form+DeltaBolic+Andrew+Kwong',
+          tutorialType: 'search',
+          tutorialLabel: 'YouTube Search: Treadmill walk form (DeltaBolic / Andrew Kwong)'
+        }
+      };
+
+      const DEFAULT_PLAN = {
+        1: {
+          dayName: 'Monday',
+          title: 'Lower Body A',
+          items: [
+            { name: 'Leg press', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Seated leg curl', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Hip thrust', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Leg extension', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Standing calf raise', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: '20-minute treadmill walk', category: 'Final Activity', sets: 1, reps: '20 min' }
+          ]
+        },
+        2: {
+          dayName: 'Tuesday',
+          title: 'Upper Body A',
+          items: [
+            { name: 'Machine chest press', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Lat pulldown', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Seated cable row', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Dumbbell shoulder press', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Triceps pushdown', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Dumbbell biceps curl', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: '20-minute treadmill walk', category: 'Final Activity', sets: 1, reps: '20 min' }
+          ]
+        },
+        3: {
+          dayName: 'Wednesday',
+          title: 'Core and Hip Stability',
+          items: [
+            { name: 'Hip abduction machine', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Glute kickback machine', category: 'Strength', sets: 2, reps: '10–12 each side' },
+            { name: 'Dead bug', category: 'Core', sets: 2, reps: '10–12 (5–6/side)' },
+            { name: 'Pallof press', category: 'Core', sets: 2, reps: '10–12 each side' },
+            { name: 'Side plank', category: 'Core', sets: 2, reps: '20–30s each side' },
+            { name: '20-minute treadmill walk', category: 'Final Activity', sets: 1, reps: '20 min' }
+          ]
+        },
+        4: {
+          dayName: 'Thursday',
+          title: 'Lower Body B',
+          items: [
+            { name: 'Light dumbbell Romanian deadlift', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Seated leg curl', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Glute bridge', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Hip abduction machine', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Standing calf raise', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: '20-minute treadmill walk', category: 'Final Activity', sets: 1, reps: '20 min' }
+          ]
+        },
+        5: {
+          dayName: 'Friday',
+          title: 'Upper Body B',
+          items: [
+            { name: 'Incline chest press', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Neutral-grip lat pulldown', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Seated cable row', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Dumbbell lateral raise', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Face pull', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Hammer curl', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: '20-minute treadmill walk', category: 'Final Activity', sets: 1, reps: '20 min' }
+          ]
+        },
+        6: {
+          dayName: 'Saturday',
+          title: 'Full Body and Core',
+          items: [
+            { name: 'Leg press', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Machine chest press', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Cable pull-through', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Hip abduction machine', category: 'Strength', sets: 2, reps: '10–12' },
+            { name: 'Bird dog', category: 'Core', sets: 2, reps: '10–12 (5–6/side)' },
+            { name: 'Reverse crunch', category: 'Core', sets: 2, reps: '10–12' },
+            { name: '20-minute treadmill walk', category: 'Final Activity', sets: 1, reps: '20 min' }
+          ]
+        },
+        0: {
+          dayName: 'Sunday',
+          title: 'Rest',
+          items: []
+        }
+      };
+
+      const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+      const CATEGORY_ORDER = { 'Strength': 1, 'Core': 2, 'Final Activity': 3 };
+
+      // =========================================================================
+      // 2. INDEXEDDB STORAGE + LEGACY LOCALSTORAGE MIGRATION
+      // =========================================================================
+      const DB_NAME = 'IronLogDB';
+      const DB_VERSION = 1;
+      const LEGACY_KEY = 'dailyWorkoutV3';
+      const MIRROR_KEY = 'ironlog_mirror_v1';
+
+      let idb = null;
+      let state = {
+        days: {},      // 'YYYY-MM-DD' -> { checks: {}, percent: number, savedAt: string, focus: string, items: [...] }
+        weights: {},   // 'YYYY-MM-DD' -> number
+        plan: cloneDefaultPlan(),
+        drafts: {}     // 'YYYY-MM-DD' -> { idx: boolean }
+      };
+
+      function cloneDefaultPlan() {
+        return JSON.parse(JSON.stringify(DEFAULT_PLAN));
+      }
+
+      function enforceSequence(items) {
+        return [...items].sort((a, b) => (CATEGORY_ORDER[a.category] || 1) - (CATEGORY_ORDER[b.category] || 1));
+      }
+
+      function openIDB() {
+        return new Promise((resolve) => {
+          if (!('indexedDB' in window)) {
+            resolve(null);
+            return;
+          }
+          try {
+            const req = indexedDB.open(DB_NAME, DB_VERSION);
+            req.onupgradeneeded = (e) => {
+              const db = e.target.result;
+              if (!db.objectStoreNames.contains('workouts')) db.createObjectStore('workouts', { keyPath: 'date' });
+              if (!db.objectStoreNames.contains('weights')) db.createObjectStore('weights', { keyPath: 'date' });
+              if (!db.objectStoreNames.contains('planner')) db.createObjectStore('planner', { keyPath: 'day' });
+              if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
+            };
+            req.onsuccess = (e) => resolve(e.target.result);
+            req.onerror = () => resolve(null);
+          } catch (err) {
+            resolve(null);
+          }
+        });
+      }
+
+      function idbGetAll(storeName) {
+        return new Promise((resolve) => {
+          if (!idb) return resolve([]);
+          try {
+            const tx = idb.transaction(storeName, 'readonly');
+            const req = tx.objectStore(storeName).getAll();
+            req.onsuccess = () => resolve(req.result || []);
+            req.onerror = () => resolve([]);
+          } catch (e) { resolve([]); }
+        });
+      }
+
+      function idbPut(storeName, value) {
+        return new Promise((resolve) => {
+          if (!idb) return resolve(false);
+          try {
+            const tx = idb.transaction(storeName, 'readwrite');
+            tx.objectStore(storeName).put(value);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (e) { resolve(false); }
+        });
+      }
+
+      function idbDelete(storeName, key) {
+        return new Promise((resolve) => {
+          if (!idb) return resolve(false);
+          try {
+            const tx = idb.transaction(storeName, 'readwrite');
+            tx.objectStore(storeName).delete(key);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (e) { resolve(false); }
+        });
+      }
+
+      function saveMirror() {
+        try {
+          localStorage.setItem(MIRROR_KEY, JSON.stringify({
+            days: state.days,
+            weights: state.weights,
+            plan: state.plan
+          }));
+        } catch (e) {}
+      }
+
+      async function initStorage() {
+        idb = await openIDB();
+        if (idb) {
+          const [workouts, weights, plannerRows, metaRows] = await Promise.all([
+            idbGetAll('workouts'),
+            idbGetAll('weights'),
+            idbGetAll('planner'),
+            idbGetAll('meta')
+          ]);
+          workouts.forEach((w) => { state.days[w.date] = w; });
+          weights.forEach((w) => { state.weights[w.date] = Number(w.weight); });
+          plannerRows.forEach((p) => {
+            if (state.plan[p.day]) {
+              state.plan[p.day].items = enforceSequence(p.items);
+            }
+          });
+          const migrated = metaRows.some((m) => m.key === 'migratedV3' && m.value === true);
+          if (!migrated) {
+            await migrateLegacyLocalStorage();
+            await idbPut('meta', { key: 'migratedV3', value: true });
+          }
+        } else {
+          // Fallback to mirror / legacy localStorage
+          try {
+            const m = localStorage.getItem(MIRROR_KEY);
+            if (m) {
+              const parsed = JSON.parse(m);
+              if (parsed.days) state.days = parsed.days;
+              if (parsed.weights) state.weights = parsed.weights;
+              if (parsed.plan) state.plan = parsed.plan;
+            }
+          } catch (e) {}
+          await migrateLegacyLocalStorage();
+        }
+        saveMirror();
+      }
+
+      async function migrateLegacyLocalStorage() {
+        try {
+          const raw = localStorage.getItem(LEGACY_KEY);
+          if (!raw) return;
+          const legacy = JSON.parse(raw);
+          if (legacy.weights && typeof legacy.weights === 'object') {
+            for (const [dt, val] of Object.entries(legacy.weights)) {
+              const num = Number(val);
+              if (/^\d{4}-\d{2}-\d{2}$/.test(dt) && Number.isFinite(num) && state.weights[dt] === undefined) {
+                state.weights[dt] = num;
+                await idbPut('weights', { date: dt, weight: num });
+              }
+            }
+          }
+          if (legacy.days && typeof legacy.days === 'object') {
+            for (const [dt, rec] of Object.entries(legacy.days)) {
+              if (/^\d{4}-\d{2}-\d{2}$/.test(dt) && rec && !state.days[dt]) {
+                const dObj = new Date(dt + 'T12:00:00');
+                const dow = dObj.getDay();
+                const dayPlan = state.plan[dow];
+                const record = {
+                  date: dt,
+                  weekday: WEEKDAYS[dow],
+                  focus: dayPlan.title,
+                  checks: rec.checks || {},
+                  percent: Number.isFinite(rec.percent) ? rec.percent : 0,
+                  savedAt: rec.savedAt || 'Migrated',
+                  items: dayPlan.items.map((it) => it.name)
+                };
+                state.days[dt] = record;
+                await idbPut('workouts', record);
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      async function saveWorkoutRecord(dateStr, record) {
+        state.days[dateStr] = record;
+        await idbPut('workouts', record);
+        saveMirror();
+      }
+
+      async function saveWeightRecord(dateStr, weightKg) {
+        state.weights[dateStr] = weightKg;
+        await idbPut('weights', { date: dateStr, weight: weightKg });
+        saveMirror();
+      }
+
+      async function deleteWeightRecord(dateStr) {
+        delete state.weights[dateStr];
+        await idbDelete('weights', dateStr);
+        saveMirror();
+      }
+
+      async function saveDayPlan(dayNum, items) {
+        const ordered = enforceSequence(items);
+        state.plan[dayNum].items = ordered;
+        await idbPut('planner', { day: Number(dayNum), items: ordered });
+        saveMirror();
+      }
+
+      // =========================================================================
+      // 3. UTILITIES & DATE HELPERS
+      // =========================================================================
+      function dateKey(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function parseDateKey(k) {
+        return new Date(k + 'T12:00:00');
+      }
+
+      function formatDisplayDate(d) {
+        return d.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      document.querySelectorAll('[data-close]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.close));
+      });
+      document.querySelectorAll('.modal-backdrop').forEach((bg) => {
+        bg.addEventListener('click', (e) => {
+          if (e.target === bg) bg.classList.remove('open');
+        });
+      });
+
+      function askConfirm(title, message, okLabel, onConfirm) {
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalText').textContent = message;
+        const okBtn = document.getElementById('confirmModalOkBtn');
+        okBtn.textContent = okLabel || 'Confirm';
+        okBtn.onclick = () => {
+          closeModal('confirmModal');
+          onConfirm();
+        };
+        openModal('confirmModal');
+      }
+
+      // =========================================================================
+      // 4. TODAY VIEW & REST TIMER
+      // =========================================================================
+      let timerSeconds = 75;
+      let timerRemaining = 75;
+      let timerInterval = null;
+
+      function updateTimerUI() {
+        const mins = String(Math.floor(timerRemaining / 60)).padStart(2, '0');
+        const secs = String(timerRemaining % 60).padStart(2, '0');
+        document.getElementById('timerReadout').textContent = `${mins}:${secs}`;
+        document.getElementById('timerToggleBtn').textContent = timerInterval ? 'Pause' : 'Start';
+      }
+
+      document.querySelectorAll('[data-sec]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-sec]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          clearInterval(timerInterval);
+          timerInterval = null;
+          timerSeconds = Number(btn.dataset.sec);
+          timerRemaining = timerSeconds;
+          updateTimerUI();
+        });
+      });
+
+      document.getElementById('timerToggleBtn').addEventListener('click', () => {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          updateTimerUI();
+          return;
+        }
+        if (timerRemaining <= 0) timerRemaining = timerSeconds;
+        timerInterval = setInterval(() => {
+          timerRemaining--;
+          if (timerRemaining <= 0) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            timerRemaining = timerSeconds;
+            showToast('Rest complete — ready for next set');
+          }
+          updateTimerUI();
+        }, 1000);
+        updateTimerUI();
+      });
+
+      function computePercent(items, checks) {
+        if (!items.length) return 0;
+        const done = items.filter((_, i) => !!(checks && checks[i])).length;
+        return Math.round((done / items.length) * 100);
+      }
+
+      function getCelebrationCopy(pct) {
+        if (pct === 100) {
+          return {
+            badge: '100% · Session Complete',
+            title: 'Excellent achievement.',
+            text: 'Every prescribed strength, core, and treadmill block is in the books. Controlled consistency drives long-term results.'
+          };
+        }
+        if (pct >= 75) {
+          return {
+            badge: `${pct}% · Strong Effort`,
+            title: 'Strong effort today.',
+            text: 'You completed the vast majority of your session. Solid work—recover well for the next day.'
+          };
+        }
+        if (pct >= 40) {
+          return {
+            badge: `${pct}% · Progress`,
+            title: 'Meaningful progress.',
+            text: 'Showing up and completing what you can on busy days keeps the habit intact.'
+          };
+        }
+        return {
+          badge: `${pct}% · Logged`,
+          title: 'Honest baseline recorded.',
+          text: 'Even a partial start beats skipping altogether. Reset, rest, and build from here.'
+        };
+      }
+
+      function updateTodayProgressUI(items, checks) {
+        const done = items.filter((_, i) => !!(checks && checks[i])).length;
+        const pct = computePercent(items, checks);
+        document.getElementById('todayCounter').textContent = `${done} / ${items.length} completed`;
+        document.getElementById('todayPct').textContent = `${pct}%`;
+        document.getElementById('todayProgressBar').style.width = `${pct}%`;
+
+        let hint = 'Strength first, treadmill last.';
+        if (pct === 100) hint = 'All items checked. Ready to record.';
+        else if (pct >= 75) hint = 'Nearly there—finish strong.';
+        else if (pct > 0) hint = 'Steady pace, clean form.';
+        document.getElementById('todayStatusHint').textContent = hint;
+      }
+
+      function renderToday() {
+        const now = new Date();
+        const k = dateKey(now);
+        const dow = now.getDay();
+        const dayPlan = state.plan[dow];
+        const items = enforceSequence(dayPlan.items);
+        const record = state.days[k] || null;
+        const isLocked = !!record && !record._editing;
+
+        document.getElementById('todayDateText').textContent = formatDisplayDate(now);
+        document.getElementById('todayDayTitle').textContent = WEEKDAYS[dow];
+        document.getElementById('todayFocusText').textContent = dayPlan.title;
+
+        const checklistHost = document.getElementById('todayChecklist');
+        checklistHost.innerHTML = '';
+
+        const restBox = document.getElementById('todayRestBox');
+        const timerBar = document.getElementById('restTimerBar');
+        const recordBtn = document.getElementById('recordWorkoutBtn');
+        const unlockBtn = document.getElementById('unlockTodayBtn');
+        const saveHint = document.getElementById('todaySaveHint');
+        const celebBox = document.getElementById('celebrationBox');
+
+        if (dow === 0 || items.length === 0) {
+          restBox.classList.add('show');
+          timerBar.style.display = 'none';
+          recordBtn.style.display = 'none';
+          unlockBtn.style.display = 'none';
+          celebBox.classList.remove('show');
+          document.getElementById('todayCounter').textContent = 'Rest Day';
+          document.getElementById('todayPct').textContent = '—';
+          document.getElementById('todayProgressBar').style.width = '0%';
+          document.getElementById('todayStatusHint').textContent = 'Scheduled recovery.';
+          saveHint.textContent = 'No workout scheduled on Sunday.';
+          return;
+        }
+
+        restBox.classList.remove('show');
+        timerBar.style.display = 'flex';
+        recordBtn.style.display = 'block';
+
+        const activeChecks = isLocked ? (record.checks || {}) : (state.drafts[k] || (record ? { ...record.checks } : {}));
+        if (!isLocked) state.drafts[k] = activeChecks;
+
+        // Group strictly in sequence: Strength -> Core -> Final Activity
+        const groups = [
+          { key: 'Strength', label: '01 · Strength' },
+          { key: 'Core', label: '02 · Core' },
+          { key: 'Final Activity', label: '03 · Final Activity' }
+        ];
+
+        groups.forEach((grp) => {
+          const indexedItems = items
+            .map((item, idx) => ({ item, idx }))
+            .filter((x) => x.item.category === grp.key);
+          if (!indexedItems.length) return;
+
+          const sec = document.createElement('div');
+          sec.className = 'seq-group';
+          const lbl = document.createElement('div');
+          lbl.className = 'seq-label';
+          lbl.innerHTML = `<span>${grp.label}</span><span>${indexedItems.length} ${indexedItems.length === 1 ? 'item' : 'items'}</span>`;
+          sec.appendChild(lbl);
+
+          indexedItems.forEach(({ item, idx }) => {
+            const lib = EXERCISE_LIBRARY[item.name] || {};
+            const row = document.createElement('div');
+            row.className = 'task-row' + (activeChecks[idx] ? ' done' : '');
+
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.className = 'check';
+            cb.checked = !!activeChecks[idx];
+            cb.disabled = isLocked;
+            cb.setAttribute('aria-label', `Mark ${item.name} completed`);
+            cb.addEventListener('change', () => {
+              state.drafts[k] = state.drafts[k] || {};
+              state.drafts[k][idx] = cb.checked;
+              row.classList.toggle('done', cb.checked);
+              updateTodayProgressUI(items, state.drafts[k]);
+            });
+
+            const main = document.createElement('div');
+            main.className = 'task-main';
+            main.addEventListener('click', () => openExerciseInfo(item));
+
+            const nameEl = document.createElement('div');
+            nameEl.className = 'task-name';
+            nameEl.textContent = item.name;
+
+            const metaEl = document.createElement('div');
+            metaEl.className = 'task-meta';
+            metaEl.textContent = item.category === 'Final Activity'
+              ? `${item.reps} · Pace comfortable`
+              : `${item.sets} sets × ${item.reps} · 60–90s rest`;
+
+            main.append(nameEl, metaEl);
+
+            const actions = document.createElement('div');
+            actions.className = 'task-actions';
+
+            const infoBtn = document.createElement('button');
+            infoBtn.type = 'button';
+            infoBtn.className = 'icon-btn';
+            infoBtn.title = 'Exercise instructions';
+            infoBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg>';
+            infoBtn.addEventListener('click', () => openExerciseInfo(item));
+            actions.appendChild(infoBtn);
+
+            if (lib.tutorialUrl) {
+              const vidA = document.createElement('a');
+              vidA.className = 'icon-btn';
+              vidA.href = lib.tutorialUrl;
+              vidA.target = '_blank';
+              vidA.rel = 'noopener noreferrer';
+              vidA.title = lib.tutorialType === 'verified' ? 'Verified DeltaBolic Video' : 'YouTube Search Link';
+              vidA.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
+              actions.appendChild(vidA);
+            }
+
+            row.append(cb, main, actions);
+            sec.appendChild(row);
+          });
+
+          checklistHost.appendChild(sec);
+        });
+
+        updateTodayProgressUI(items, activeChecks);
+
+        if (isLocked) {
+          recordBtn.disabled = true;
+          recordBtn.textContent = 'Workout Recorded';
+          unlockBtn.style.display = 'inline-block';
+          saveHint.textContent = `Saved ${record.percent}% at ${record.savedAt}.`;
+          const copy = getCelebrationCopy(record.percent);
+          document.getElementById('celebrationBadge').textContent = copy.badge;
+          document.getElementById('celebrationTitle').textContent = copy.title;
+          document.getElementById('celebrationText').textContent = copy.text;
+          celebBox.classList.add('show');
+        } else {
+          recordBtn.disabled = false;
+          recordBtn.textContent = record ? "Update Today's Workout" : "Record Today's Workout";
+          unlockBtn.style.display = 'none';
+          saveHint.textContent = 'Tick completed items, then tap Record to save.';
+          celebBox.classList.remove('show');
+        }
+      }
+
+      document.getElementById('recordWorkoutBtn').addEventListener('click', async () => {
+        const now = new Date();
+        const k = dateKey(now);
+        const dow = now.getDay();
+        if (dow === 0) return;
+
+        const dayPlan = state.plan[dow];
+        const items = enforceSequence(dayPlan.items);
+        const checks = { ...(state.drafts[k] || {}) };
+        const pct = computePercent(items, checks);
+        const treadmillIdx = items.findIndex((it) => it.category === 'Final Activity');
+        const treadmillDone = treadmillIdx >= 0 ? !!checks[treadmillIdx] : false;
+
+        const record = {
+          date: k,
+          weekday: WEEKDAYS[dow],
+          focus: dayPlan.title,
+          checks,
+          percent: pct,
+          treadmillDone,
+          savedAt: now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+          items: items.map((it) => it.name),
+          completedNames: items.filter((_, i) => !!checks[i]).map((it) => it.name)
+        };
+
+        await saveWorkoutRecord(k, record);
+        renderToday();
+        showToast(`Workout recorded (${pct}%)`);
+      });
+
+      document.getElementById('unlockTodayBtn').addEventListener('click', () => {
+        const k = dateKey(new Date());
+        if (!state.days[k]) return;
+        askConfirm(
+          'Edit Recorded Workout?',
+          'Your existing record for today is locked to prevent accidental overwrites. Unlock to update your checklist?',
+          'Unlock & Edit',
+          () => {
+            state.days[k]._editing = true;
+            state.drafts[k] = { ...(state.days[k].checks || {}) };
+            renderToday();
+          }
+        );
+      });
+
+      // =========================================================================
+      // 5. EXERCISE INFO & EDIT/SUBSTITUTE MODALS
+      // =========================================================================
+      function openExerciseInfo(item) {
+        const lib = EXERCISE_LIBRARY[item.name] || {};
+        document.getElementById('infoModalCat').textContent = item.category;
+        document.getElementById('infoModalTitle').textContent = item.name;
+        document.getElementById('infoModalPrescription').textContent = item.category === 'Final Activity'
+          ? `${item.reps} · Final activity`
+          : `${item.sets} sets × ${item.reps} · 60–90s rest`;
+        document.getElementById('infoModalMuscles').textContent = item.muscles || lib.muscles || 'General conditioning';
+
+        const techUl = document.getElementById('infoModalTechnique');
+        techUl.innerHTML = '';
+        (lib.technique || ['Perform controlled repetitions within a comfortable, pain-free range of motion.']).forEach((t) => {
+          const li = document.createElement('li');
+          li.textContent = t;
+          techUl.appendChild(li);
+        });
+
+        const misUl = document.getElementById('infoModalMistakes');
+        misUl.innerHTML = '';
+        (lib.mistakes || ['Using excessive weight or rushing reps with momentum.']).forEach((m) => {
+          const li = document.createElement('li');
+          li.textContent = m;
+          misUl.appendChild(li);
+        });
+
+        const kneeWrap = document.getElementById('infoModalKneeWrap');
+        if (lib.kneeNote) {
+          kneeWrap.style.display = 'block';
+          document.getElementById('infoModalKnee').textContent = lib.kneeNote;
+        } else {
+          kneeWrap.style.display = 'none';
+        }
+
+        const tutCard = document.getElementById('infoModalTutorialLink');
+        const tutBadge = document.getElementById('infoModalTutorialBadge');
+        const tutTitle = document.getElementById('infoModalTutorialTitle');
+
+        if (lib.tutorialUrl) {
+          tutCard.style.display = 'flex';
+          tutCard.href = lib.tutorialUrl;
+          if (lib.tutorialType === 'verified') {
+            tutBadge.className = 'badge badge-verified';
+            tutBadge.textContent = 'Verified Video · DeltaBolic';
+          } else {
+            tutBadge.className = 'badge badge-search';
+            tutBadge.textContent = 'YouTube Search Link';
+          }
+          tutTitle.textContent = lib.tutorialLabel || item.name;
+        } else {
+          tutCard.style.display = 'flex';
+          tutCard.href = `https://www.youtube.com/results?search_query=${encodeURIComponent(item.name + ' DeltaBolic Andrew Kwong')}`;
+          tutBadge.className = 'badge badge-search';
+          tutBadge.textContent = 'YouTube Search Link';
+          tutTitle.textContent = `Search "${item.name}" (DeltaBolic)`;
+        }
+
+        openModal('infoModal');
+      }
+
+      let editingTarget = null;
+      function openEditExercise(dayNum, itemIndex) {
+        const items = state.plan[dayNum].items;
+        const item = items[itemIndex];
+        editingTarget = { dayNum, itemIndex };
+
+        const select = document.getElementById('editPresetSelect');
+        select.innerHTML = '<option value="">— Keep or type custom —</option>';
+        Object.keys(EXERCISE_LIBRARY).forEach((exName) => {
+          const opt = document.createElement('option');
+          opt.value = exName;
+          opt.textContent = `${exName} (${EXERCISE_LIBRARY[exName].category})`;
+          select.appendChild(opt);
+        });
+
+        document.getElementById('editNameInput').value = item.name;
+        document.getElementById('editSetsInput').value = item.sets;
+        document.getElementById('editRepsInput').value = item.reps;
+        document.getElementById('editMusclesInput').value = item.muscles || (EXERCISE_LIBRARY[item.name] ? EXERCISE_LIBRARY[item.name].muscles : '');
+
+        select.onchange = () => {
+          if (!select.value) return;
+          const lib = EXERCISE_LIBRARY[select.value];
+          document.getElementById('editNameInput').value = select.value;
+          document.getElementById('editSetsInput').value = lib.sets;
+          document.getElementById('editRepsInput').value = lib.reps;
+          document.getElementById('editMusclesInput').value = lib.muscles;
+        };
+
+        openModal('editModal');
+      }
+
+      document.getElementById('saveEditExerciseBtn').addEventListener('click', async () => {
+        if (!editingTarget) return;
+        const { dayNum, itemIndex } = editingTarget;
+        const name = document.getElementById('editNameInput').value.trim();
+        const sets = Math.max(1, parseInt(document.getElementById('editSetsInput').value, 10) || 2);
+        const reps = document.getElementById('editRepsInput').value.trim() || '10–12';
+        const muscles = document.getElementById('editMusclesInput').value.trim();
+        if (!name) {
+          showToast('Enter an exercise name');
+          return;
+        }
+        const items = [...state.plan[dayNum].items];
+        const old = items[itemIndex];
+        const lib = EXERCISE_LIBRARY[name];
+        items[itemIndex] = {
+          name,
+          category: old.category === 'Final Activity' ? 'Final Activity' : (lib ? lib.category : old.category),
+          sets,
+          reps,
+          muscles
+        };
+        await saveDayPlan(dayNum, items);
+        closeModal('editModal');
+        renderPlanner();
+        renderToday();
+        showToast('Exercise updated');
+      });
+
+      // =========================================================================
+      // 6. PLANNER VIEW
+      // =========================================================================
+      function renderPlanner() {
+        const host = document.getElementById('plannerList');
+        host.innerHTML = '';
+
+        [1, 2, 3, 4, 5, 6, 0].forEach((dayNum) => {
+          const p = state.plan[dayNum];
+          const items = enforceSequence(p.items);
+          const wrap = document.createElement('div');
+          wrap.className = 'planner-day';
+
+          const head = document.createElement('div');
+          head.className = 'planner-day-head';
+          const h3 = document.createElement('h3');
+          h3.className = 'planner-day-title';
+          h3.textContent = `${p.dayName} — ${p.title}`;
+          const cnt = document.createElement('span');
+          cnt.className = 'small';
+          cnt.textContent = dayNum === 0 ? 'Rest' : `${items.length} items`;
+          head.append(h3, cnt);
+          wrap.appendChild(head);
+
+          if (dayNum === 0) {
+            const p0 = document.createElement('p');
+            p0.className = 'small';
+            p0.style.margin = '4px 0 0';
+            p0.textContent = 'Full rest day. No scheduled training or treadmill walk.';
+            wrap.appendChild(p0);
+          } else {
+            const list = document.createElement('div');
+            list.className = 'planner-list';
+
+            items.forEach((item, idx) => {
+              const row = document.createElement('div');
+              row.className = 'planner-item';
+
+              const info = document.createElement('div');
+              info.className = 'planner-item-info';
+              info.addEventListener('click', () => openExerciseInfo(item));
+
+              const nm = document.createElement('div');
+              nm.className = 'planner-item-name';
+              nm.textContent = `${idx + 1}. ${item.name}`;
+
+              const sub = document.createElement('div');
+              sub.className = 'planner-item-sub';
+              sub.textContent = `${item.category} · ${item.sets} × ${item.reps}`;
+
+              info.append(nm, sub);
+
+              const editBtn = document.createElement('button');
+              editBtn.type = 'button';
+              editBtn.className = 'icon-btn';
+              editBtn.title = 'Edit or substitute exercise';
+              editBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>';
+              editBtn.addEventListener('click', () => openEditExercise(dayNum, idx));
+
+              row.append(info, editBtn);
+              list.appendChild(row);
+            });
+            wrap.appendChild(list);
+          }
+
+          host.appendChild(wrap);
+        });
+      }
+
+      document.getElementById('resetPlanBtn').addEventListener('click', () => {
+        askConfirm(
+          'Reset Weekly Planner?',
+          'Restore all exercises and sets/reps to the default 6-day beginner programme? Your workout history and weight entries will not be affected.',
+          'Reset Planner',
+          async () => {
+            state.plan = cloneDefaultPlan();
+            for (const dayNum of [0, 1, 2, 3, 4, 5, 6]) {
+              await idbPut('planner', { day: dayNum, items: state.plan[dayNum].items });
+            }
+            saveMirror();
+            renderPlanner();
+            renderToday();
+            showToast('Planner reset to defaults');
+          }
+        );
+      });
+
+      // =========================================================================
+      // 7. HISTORY VIEW — CALENDAR & DETAIL
+      // =========================================================================
+      let viewMonth = new Date();
+      viewMonth.setDate(1);
+      let selectedDateKey = dateKey(new Date());
+
+      function renderCalendar() {
+        const y = viewMonth.getFullYear();
+        const m = viewMonth.getMonth();
+        const todayStr = dateKey(new Date());
+
+        document.getElementById('calMonthLabel').textContent = viewMonth.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+        const totalSaved = Object.keys(state.days).length;
+        document.getElementById('calStreakText').textContent = `${totalSaved} saved ${totalSaved === 1 ? 'day' : 'days'}`;
+
+        const grid = document.getElementById('calendarGrid');
+        grid.innerHTML = '';
+
+        ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach((d) => {
+          const el = document.createElement('div');
+          el.className = 'cal-dow';
+          el.textContent = d;
+          grid.appendChild(el);
+        });
+
+        const firstDow = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+        for (let i = 0; i < firstDow; i++) {
+          grid.appendChild(document.createElement('div'));
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dt = new Date(y, m, d);
+          const k = dateKey(dt);
+          const dow = dt.getDay();
+          const rec = state.days[k];
+          const isFuture = k > todayStr;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          let cls = 'cal-cell';
+          if (k === selectedDateKey) cls += ' selected';
+          if (dow === 0) {
+            cls += ' rest';
+          } else if (rec) {
+            cls += rec.percent === 100 ? ' complete' : ' partial';
+          } else if (!isFuture && k < todayStr) {
+            cls += ' missed';
+          }
+          if (isFuture) cls += ' future';
+
+          btn.className = cls;
+          btn.innerHTML = `<span>${d}</span><i class="cal-dot"></i>`;
+          btn.addEventListener('click', () => {
+            selectedDateKey = k;
+            renderCalendar();
+            renderCalendarDetail();
+          });
+          grid.appendChild(btn);
+        }
+
+        renderCalendarDetail();
+      }
+
+      function renderCalendarDetail() {
+        const box = document.getElementById('calendarDetail');
+        box.innerHTML = '';
+
+        const dt = parseDateKey(selectedDateKey);
+        const dow = dt.getDay();
+        const rec = state.days[selectedDateKey];
+        const dayPlan = state.plan[dow];
+        const items = enforceSequence(dayPlan.items);
+
+        const h = document.createElement('div');
+        h.style.fontWeight = '700';
+        h.style.fontSize = '15px';
+        h.textContent = formatDisplayDate(dt);
+
+        const sub = document.createElement('div');
+        sub.className = 'small';
+        sub.style.marginTop = '2px';
+
+        if (dow === 0) {
+          sub.textContent = 'Rest day · Scheduled recovery';
+          box.append(h, sub);
+          return;
+        }
+
+        if (rec) {
+          const tmStatus = rec.treadmillDone ? 'Treadmill: Completed' : 'Treadmill: Not completed';
+          sub.textContent = `${rec.focus || dayPlan.title} · ${rec.percent}% completed · ${tmStatus} · Recorded ${rec.savedAt || ''}`;
+        } else {
+          const todayStr = dateKey(new Date());
+          const statusLabel = selectedDateKey < todayStr ? 'Missed training day' : 'Not yet recorded';
+          sub.textContent = `${dayPlan.title} · ${statusLabel}`;
+        }
+        box.append(h, sub);
+
+        const listItems = rec && rec.items && rec.items.length === items.length
+          ? rec.items.map((name, i) => ({ name, done: !!(rec.checks && rec.checks[i]) }))
+          : items.map((it, i) => ({ name: it.name, done: rec ? !!(rec.checks && rec.checks[i]) : null }));
+
+        const listWrap = document.createElement('div');
+        listWrap.style.marginTop = '10px';
+        listItems.forEach((entry) => {
+          const row = document.createElement('div');
+          row.className = 'detail-row';
+          const left = document.createElement('span');
+          left.textContent = entry.name;
+          const right = document.createElement('span');
+          if (entry.done === true) {
+            right.textContent = 'Completed';
+            right.style.color = 'var(--text)';
+            right.style.fontWeight = '600';
+          } else if (entry.done === false) {
+            right.textContent = 'Skipped';
+            right.style.color = 'var(--text-muted)';
+          } else {
+            right.textContent = '—';
+            right.style.color = 'var(--text-muted)';
+          }
+          row.append(left, right);
+          listWrap.appendChild(row);
+        });
+        box.appendChild(listWrap);
+
+        const todayStr = dateKey(new Date());
+        if (selectedDateKey <= todayStr) {
+          const actBtn = document.createElement('button');
+          actBtn.type = 'button';
+          actBtn.className = 'btn-secondary';
+          actBtn.style.width = '100%';
+          actBtn.style.marginTop = '12px';
+          actBtn.textContent = rec ? 'Edit Workout for This Date' : 'Log Workout for This Date';
+          actBtn.addEventListener('click', () => {
+            if (rec) {
+              askConfirm(
+                'Edit Recorded Workout?',
+                `Update your saved workout record for ${selectedDateKey}?`,
+                'Edit Workout',
+                () => openPastWorkoutModal(selectedDateKey)
+              );
+            } else {
+              openPastWorkoutModal(selectedDateKey);
+            }
+          });
+          box.appendChild(actBtn);
+        }
+      }
+
+      let pastEditTargetDate = null;
+      let pastDraftChecks = {};
+
+      function openPastWorkoutModal(dtKey) {
+        const dt = parseDateKey(dtKey);
+        const dow = dt.getDay();
+        if (dow === 0) return;
+        const dayPlan = state.plan[dow];
+        const items = enforceSequence(dayPlan.items);
+        const rec = state.days[dtKey];
+
+        pastEditTargetDate = dtKey;
+        pastDraftChecks = rec ? { ...(rec.checks || {}) } : {};
+
+        document.getElementById('pastWorkoutDateLabel').textContent = formatDisplayDate(dt);
+        document.getElementById('pastWorkoutTitle').textContent = dayPlan.title;
+
+        const updatePastPct = () => {
+          const pct = computePercent(items, pastDraftChecks);
+          document.getElementById('pastWorkoutPctLabel').textContent = `${pct}% completed`;
+        };
+
+        const host = document.getElementById('pastWorkoutChecklist');
+        host.innerHTML = '';
+
+        const groups = [
+          { key: 'Strength', label: '01 · Strength' },
+          { key: 'Core', label: '02 · Core' },
+          { key: 'Final Activity', label: '03 · Final Activity' }
+        ];
+
+        groups.forEach((grp) => {
+          const indexed = items.map((item, idx) => ({ item, idx })).filter((x) => x.item.category === grp.key);
+          if (!indexed.length) return;
+          const sec = document.createElement('div');
+          sec.className = 'seq-group';
+          const lbl = document.createElement('div');
+          lbl.className = 'seq-label';
+          lbl.innerHTML = `<span>${grp.label}</span><span>${indexed.length}</span>`;
+          sec.appendChild(lbl);
+
+          indexed.forEach(({ item, idx }) => {
+            const row = document.createElement('div');
+            row.className = 'task-row' + (pastDraftChecks[idx] ? ' done' : '');
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.className = 'check';
+            cb.checked = !!pastDraftChecks[idx];
+            cb.addEventListener('change', () => {
+              pastDraftChecks[idx] = cb.checked;
+              row.classList.toggle('done', cb.checked);
+              updatePastPct();
+            });
+            const main = document.createElement('div');
+            main.className = 'task-main';
+            main.addEventListener('click', () => {
+              cb.checked = !cb.checked;
+              pastDraftChecks[idx] = cb.checked;
+              row.classList.toggle('done', cb.checked);
+              updatePastPct();
+            });
+            const nm = document.createElement('div');
+            nm.className = 'task-name';
+            nm.textContent = item.name;
+            const meta = document.createElement('div');
+            meta.className = 'task-meta';
+            meta.textContent = item.category === 'Final Activity' ? item.reps : `${item.sets} sets × ${item.reps}`;
+            main.append(nm, meta);
+            row.append(cb, main);
+            sec.appendChild(row);
+          });
+          host.appendChild(sec);
+        });
+
+        updatePastPct();
+        openModal('pastWorkoutModal');
+      }
+
+      document.getElementById('savePastWorkoutBtn').addEventListener('click', async () => {
+        if (!pastEditTargetDate) return;
+        const dt = parseDateKey(pastEditTargetDate);
+        const dow = dt.getDay();
+        const dayPlan = state.plan[dow];
+        const items = enforceSequence(dayPlan.items);
+        const checks = { ...pastDraftChecks };
+        const pct = computePercent(items, checks);
+        const tmIdx = items.findIndex((it) => it.category === 'Final Activity');
+        const tmDone = tmIdx >= 0 ? !!checks[tmIdx] : false;
+
+        const record = {
+          date: pastEditTargetDate,
+          weekday: WEEKDAYS[dow],
+          focus: dayPlan.title,
+          checks,
+          percent: pct,
+          treadmillDone: tmDone,
+          savedAt: pastEditTargetDate === dateKey(new Date())
+            ? new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
+            : 'Backfilled',
+          items: items.map((it) => it.name),
+          completedNames: items.filter((_, i) => !!checks[i]).map((it) => it.name)
+        };
+
+        await saveWorkoutRecord(pastEditTargetDate, record);
+        closeModal('pastWorkoutModal');
+        renderCalendar();
+        if (pastEditTargetDate === dateKey(new Date())) renderToday();
+        showToast(`Saved ${pastEditTargetDate} (${pct}%)`);
+      });
+
+      document.getElementById('calPrevBtn').addEventListener('click', () => {
+        viewMonth.setMonth(viewMonth.getMonth() - 1);
+        renderCalendar();
+      });
+      document.getElementById('calNextBtn').addEventListener('click', () => {
+        viewMonth.setMonth(viewMonth.getMonth() + 1);
+        renderCalendar();
+      });
+
+      // =========================================================================
+      // 8. WEIGHT TRACKING (MONDAYS & THURSDAYS) & MONOCHROME SVG CHART
+      // =========================================================================
+      function renderWeightSection() {
+        const entries = Object.entries(state.weights)
+          .map(([date, weight]) => ({ date, weight: Number(weight) }))
+          .filter((e) => Number.isFinite(e.weight))
+          .sort((a, b) => a.date.localeCompare(b.date));
+
+        const startEl = document.getElementById('statStartWeight');
+        const latestEl = document.getElementById('statLatestWeight');
+        const totalEl = document.getElementById('statTotalChange');
+        const weeklyEl = document.getElementById('statWeeklyChange');
+
+        if (!entries.length) {
+          startEl.textContent = '—';
+          latestEl.textContent = '—';
+          totalEl.textContent = '—';
+          weeklyEl.textContent = '—';
+        } else {
+          const first = entries[0];
+          const last = entries[entries.length - 1];
+          const diff = last.weight - first.weight;
+          const sign = diff > 0 ? '+' : '';
+          startEl.textContent = `${first.weight.toFixed(1)} kg`;
+          latestEl.textContent = `${last.weight.toFixed(1)} kg`;
+          totalEl.textContent = entries.length > 1 ? `${sign}${diff.toFixed(1)} kg` : '0.0 kg';
+
+          const daysSpan = (parseDateKey(last.date) - parseDateKey(first.date)) / (1000 * 60 * 60 * 24);
+          if (daysSpan >= 1 && entries.length > 1) {
+            const weeks = Math.max(daysSpan / 7, 1 / 7);
+            const avgWk = diff / weeks;
+            const wkSign = avgWk > 0 ? '+' : '';
+            weeklyEl.textContent = `${wkSign}${avgWk.toFixed(2)} kg/wk`;
+          } else {
+            weeklyEl.textContent = '—';
+          }
+        }
+
+        drawWeightChart(entries);
+        renderWeightEntriesList(entries);
+      }
+
+      function drawWeightChart(entries) {
+        const svg = document.getElementById('weightTrendSvg');
+        svg.innerHTML = '';
+        const ns = 'http://www.w3.org/2000/svg';
+
+        function svgEl(tag, attrs, text) {
+          const node = document.createElementNS(ns, tag);
+          Object.entries(attrs || {}).forEach(([k, v]) => node.setAttribute(k, v));
+          if (text !== undefined) node.textContent = text;
+          svg.appendChild(node);
+          return node;
+        }
+
+        if (!entries.length) {
+          svgEl('text', { x: 170, y: 88, 'text-anchor': 'middle', fill: '#71717a', 'font-size': '11' }, 'Log your first Monday or Thursday weight to view the trend.');
+          return;
+        }
+
+        const vals = entries.map((e) => e.weight);
+        let min = Math.min(...vals);
+        let max = Math.max(...vals);
+        if (min === max) { min -= 1; max += 1; }
+        const pad = (max - min) * 0.18;
+        min -= pad;
+        max += pad;
+
+        const x0 = 36, x1 = 326, y0 = 16, y1 = 136;
+
+        [0, 0.5, 1].forEach((t) => {
+          const y = y1 - t * (y1 - y0);
+          svgEl('line', { x1: x0, x2: x1, y1: y, y2: y, stroke: '#27272e', 'stroke-width': 1 });
+          const labelVal = (min + t * (max - min)).toFixed(1);
+          svgEl('text', { x: 2, y: y + 3, fill: '#71717a', 'font-size': '9.5' }, `${labelVal}`);
+        });
+
+        const pts = entries.map((e, i) => {
+          const x = entries.length === 1 ? (x0 + x1) / 2 : x0 + (i / (entries.length - 1)) * (x1 - x0);
+          const y = y1 - ((e.weight - min) / (max - min)) * (y1 - y0);
+          return { x, y, entry: e };
+        });
+
+        if (pts.length > 1) {
+          svgEl('polyline', {
+            points: pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '),
+            fill: 'none',
+            stroke: '#fafafa',
+            'stroke-width': 2.2,
+            'stroke-linecap': 'round',
+            'stroke-linejoin': 'round'
+          });
+        }
+
+        pts.forEach((p, i) => {
+          svgEl('circle', {
+            cx: p.x.toFixed(1),
+            cy: p.y.toFixed(1),
+            r: 4,
+            fill: '#fafafa',
+            stroke: '#09090b',
+            'stroke-width': 1.5
+          });
+
+          if (i === 0 || i === pts.length - 1 || (pts.length >= 5 && i === Math.floor(pts.length / 2))) {
+            const lbl = parseDateKey(p.entry.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+            svgEl('text', { x: p.x.toFixed(1), y: 156, 'text-anchor': 'middle', fill: '#a1a1aa', 'font-size': '9.5' }, lbl);
+          }
+        });
+      }
+
+      function renderWeightEntriesList(entries) {
+        const host = document.getElementById('weightEntriesList');
+        host.innerHTML = '';
+        if (!entries.length) {
+          host.innerHTML = '<div class="small" style="padding-top:10px;color:var(--text-muted);">No weight entries yet.</div>';
+          return;
+        }
+
+        [...entries].reverse().forEach((entry, revIdx, arr) => {
+          const prev = arr[revIdx + 1];
+          const delta = prev ? entry.weight - prev.weight : null;
+          const deltaStr = delta === null ? 'Starting' : `${delta > 0 ? '+' : ''}${delta.toFixed(1)} kg`;
+
+          const row = document.createElement('div');
+          row.className = 'weight-entry';
+
+          const left = document.createElement('div');
+          const dtLabel = parseDateKey(entry.date).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+          left.innerHTML = `<div style="font-weight:600;">${entry.weight.toFixed(1)} kg <span class="small">(${deltaStr})</span></div><div class="small">${dtLabel}</div>`;
+
+          const btns = document.createElement('div');
+          btns.style.display = 'flex';
+          btns.style.gap = '6px';
+
+          const editB = document.createElement('button');
+          editB.type = 'button';
+          editB.className = 'btn-ghost';
+          editB.textContent = 'Edit';
+          editB.addEventListener('click', () => {
+            document.getElementById('weightDateInput').value = entry.date;
+            document.getElementById('weightKgInput').value = entry.weight;
+            document.getElementById('weightFormHint').textContent = `Editing entry for ${entry.date}.`;
+          });
+
+          const delB = document.createElement('button');
+          delB.type = 'button';
+          delB.className = 'btn-ghost';
+          delB.textContent = 'Delete';
+          delB.addEventListener('click', () => {
+            askConfirm(
+              'Delete Weight Entry?',
+              `Remove the ${entry.weight.toFixed(1)} kg measurement from ${entry.date}?`,
+              'Delete Entry',
+              async () => {
+                await deleteWeightRecord(entry.date);
+                renderWeightSection();
+                showToast('Weight entry deleted');
+              }
+            );
+          });
+
+          btns.append(editB, delB);
+          row.append(left, btns);
+          host.appendChild(row);
+        });
+      }
+
+      document.getElementById('weightDateInput').value = dateKey(new Date());
+
+      document.getElementById('saveWeightBtn').addEventListener('click', async () => {
+        const dtStr = document.getElementById('weightDateInput').value;
+        const kgVal = parseFloat(document.getElementById('weightKgInput').value);
+        const hintEl = document.getElementById('weightFormHint');
+
+        if (!dtStr) {
+          hintEl.textContent = 'Select a date.';
+          return;
+        }
+        const dow = parseDateKey(dtStr).getDay();
+        if (dow !== 1 && dow !== 4) {
+          hintEl.textContent = `Selected date is ${WEEKDAYS[dow]}. Weight entries are permitted only on Mondays and Thursdays.`;
+          return;
+        }
+        if (!Number.isFinite(kgVal) || kgVal < 30 || kgVal > 300) {
+          hintEl.textContent = 'Enter a valid weight between 30 and 300 kg.';
+          return;
+        }
+
+        const existing = state.weights[dtStr];
+        const commitSave = async () => {
+          await saveWeightRecord(dtStr, Math.round(kgVal * 10) / 10);
+          document.getElementById('weightKgInput').value = '';
+          hintEl.textContent = `Saved ${kgVal.toFixed(1)} kg for ${WEEKDAYS[dow]}, ${dtStr}.`;
+          renderWeightSection();
+          showToast('Weight saved');
+        };
+
+        if (existing !== undefined && existing !== kgVal) {
+          askConfirm(
+            'Update Existing Weight?',
+            `Replace ${existing.toFixed(1)} kg with ${kgVal.toFixed(1)} kg for ${dtStr}?`,
+            'Update Weight',
+            commitSave
+          );
+        } else {
+          await commitSave();
+        }
+      });
+
+      // =========================================================================
+      // 9. PURE-JS EXCEL (.XLSX) EXPORT & IMPORT/RESTORE (ZERO CDN)
+      // =========================================================================
+      const CRC_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let j = 0; j < 8; j++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c >>> 0;
+        }
+        return t;
+      })();
+
+      function crc32(bytes) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < bytes.length; i++) {
+          crc = CRC_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+        }
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function escXml(s) {
+        return String(s ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&apos;');
+      }
+
+      function colLetter(idx) {
+        let s = '';
+        let n = idx + 1;
+        while (n > 0) {
+          const r = (n - 1) % 26;
+          s = String.fromCharCode(65 + r) + s;
+          n = Math.floor((n - 1) / 26);
+        }
+        return s;
+      }
+
+      function buildWorksheetXml(sheet) {
+        const { headers, rows, numFormats } = sheet;
+        const allRows = [headers, ...rows];
+        const colWidths = headers.map((h, ci) => {
+          let maxLen = String(h).length;
+          rows.forEach((r) => {
+            const len = String(r[ci] ?? '').length;
+            if (len > maxLen) maxLen = len;
+          });
+          return Math.min(Math.max(maxLen + 4, 12), 54);
+        });
+
+        let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+        xml += '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+        xml += '<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>';
+        xml += '<cols>';
+        colWidths.forEach((w, idx) => {
+          xml += `<col min="${idx + 1}" max="${idx + 1}" width="${w}" customWidth="1"/>`;
+        });
+        xml += '</cols><sheetData>';
+
+        allRows.forEach((r, ri) => {
+          const rowNum = ri + 1;
+          const ht = ri === 0 ? ' ht="24" customHeight="1"' : '';
+          xml += `<row r="${rowNum}"${ht}>`;
+          r.forEach((val, ci) => {
+            const ref = `${colLetter(ci)}${rowNum}`;
+            if (ri === 0) {
+              xml += `<c r="${ref}" t="inlineStr" s="1"><is><t>${escXml(val)}</t></is></c>`;
+            } else {
+              const fmt = numFormats && numFormats[ci];
+              if (typeof val === 'number' && Number.isFinite(val)) {
+                const styleId = fmt === 'pct' ? 4 : (fmt === 'dec' ? 3 : 2);
+                xml += `<c r="${ref}" t="n" s="${styleId}"><v>${val}</v></c>`;
+              } else {
+                xml += `<c r="${ref}" t="inlineStr" s="2"><is><t>${escXml(val)}</t></is></c>`;
+              }
+            }
+          });
+          xml += '</row>';
+        });
+
+        xml += '</sheetData></worksheet>';
+        return xml;
+      }
+
+      function buildZipUint8(files) {
+        const enc = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        files.forEach((f) => {
+          const nameBytes = enc.encode(f.name);
+          const dataBytes = typeof f.content === 'string' ? enc.encode(f.content) : f.content;
+          const crc = crc32(dataBytes);
+
+          const lh = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(lh.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(6, 0x0800, true);
+          lv.setUint16(8, 0, true);
+          lv.setUint16(10, 0, true);
+          lv.setUint16(12, 0, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, dataBytes.length, true);
+          lv.setUint32(22, dataBytes.length, true);
+          lv.setUint16(26, nameBytes.length, true);
+          lv.setUint16(28, 0, true);
+          lh.set(nameBytes, 30);
+          localParts.push(lh, dataBytes);
+
+          const ch = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(ch.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(8, 0x0800, true);
+          cv.setUint16(10, 0, true);
+          cv.setUint16(12, 0, true);
+          cv.setUint16(14, 0, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, dataBytes.length, true);
+          cv.setUint32(24, dataBytes.length, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint16(30, 0, true);
+          cv.setUint16(32, 0, true);
+          cv.setUint16(34, 0, true);
+          cv.setUint16(36, 0, true);
+          cv.setUint32(38, 0, true);
+          cv.setUint32(42, offset, true);
+          ch.set(nameBytes, 46);
+          centralParts.push(ch);
+
+          offset += lh.length + dataBytes.length;
+        });
+
+        let cdSize = 0;
+        centralParts.forEach((c) => { cdSize += c.length; });
+
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(4, 0, true);
+        ev.setUint16(6, 0, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, cdSize, true);
+        ev.setUint32(16, offset, true);
+        ev.setUint16(20, 0, true);
+
+        const total = offset + cdSize + 22;
+        const out = new Uint8Array(total);
+        let pos = 0;
+        localParts.forEach((p) => { out.set(p, pos); pos += p.length; });
+        centralParts.forEach((p) => { out.set(p, pos); pos += p.length; });
+        out.set(eocd, pos);
+        return out;
+      }
+
+      function generateExcelBackupBlob() {
+        // Sheet 1: Workout History
+        const workoutRows = Object.entries(state.days)
+          .sort((a, b) => a[0].localeCompare(b[0]))
+          .map(([dt, rec]) => {
+            const dObj = parseDateKey(dt);
+            const dow = dObj.getDay();
+            const planDay = state.plan[dow];
+            const items = enforceSequence(planDay.items);
+            const plannedNames = (rec.items && rec.items.length ? rec.items : items.map((x) => x.name)).join(', ');
+            const completedNames = rec.completedNames
+              ? rec.completedNames.join(', ')
+              : items.filter((_, i) => !!(rec.checks && rec.checks[i])).map((x) => x.name).join(', ');
+            const tmIdx = items.findIndex((x) => x.category === 'Final Activity');
+            const tmDone = rec.treadmillDone !== undefined
+              ? (rec.treadmillDone ? 'Completed' : 'Not Completed')
+              : (tmIdx >= 0 && rec.checks && rec.checks[tmIdx] ? 'Completed' : 'Not Completed');
+            return [dt, WEEKDAYS[dow], plannedNames, completedNames || 'None', tmDone, (rec.percent || 0) / 100];
+          });
+
+        // Sheet 2: Weight Tracking
+        const weightEntries = Object.entries(state.weights)
+          .sort((a, b) => a[0].localeCompare(b[0]));
+        const weightRows = weightEntries.map(([dt, kg], idx) => {
+          const prev = idx > 0 ? Number(weightEntries[idx - 1][1]) : null;
+          const chg = prev !== null ? Math.round((Number(kg) - prev) * 10) / 10 : 0;
+          return [dt, Number(kg), chg];
+        });
+
+        // Sheet 3: Weekly Planner
+        const plannerRows = [];
+        [1, 2, 3, 4, 5, 6, 0].forEach((dow) => {
+          const p = state.plan[dow];
+          if (dow === 0) {
+            plannerRows.push([p.dayName, p.title, 1, 'Rest', 'Rest Day', 'Recovery', 0, '—']);
+          } else {
+            enforceSequence(p.items).forEach((it, idx) => {
+              const lib = EXERCISE_LIBRARY[it.name] || {};
+              plannerRows.push([p.dayName, p.title, idx + 1, it.category, it.name, it.muscles || lib.muscles || '', it.sets, it.reps]);
+            });
+          }
+        });
+
+        // Sheet 4: Exercise Reference
+        const refRows = Object.entries(EXERCISE_LIBRARY).map(([name, lib]) => [
+          name,
+          lib.category,
+          lib.muscles,
+          lib.sets,
+          lib.reps,
+          lib.tutorialType === 'verified' ? 'Verified Video (DeltaBolic)' : 'YouTube Search Link',
+          lib.tutorialUrl
+        ]);
+
+        const sheets = [
+          {
+            name: 'Workout History',
+            headers: ['Date', 'Weekday', 'Planned Exercises', 'Completed Exercises', 'Treadmill Status', 'Completion %'],
+            rows: workoutRows,
+            numFormats: { 5: 'pct' }
+          },
+          {
+            name: 'Weight Tracking',
+            headers: ['Date', 'Weight (kg)', 'Change from Previous (kg)'],
+            rows: weightRows,
+            numFormats: { 1: 'dec', 2: 'dec' }
+          },
+          {
+            name: 'Weekly Planner',
+            headers: ['Day', 'Focus', 'Order', 'Category', 'Exercise Name', 'Target Muscles', 'Sets', 'Reps / Hold'],
+            rows: plannerRows,
+            numFormats: {}
+          },
+          {
+            name: 'Exercise Reference',
+            headers: ['Exercise Name', 'Category', 'Target Muscles', 'Sets', 'Reps / Hold', 'Tutorial Type', 'Tutorial URL'],
+            rows: refRows,
+            numFormats: {}
+          }
+        ];
+
+        const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+  <numFmts count="1">
+    <numFmt numFmtId="164" formatCode="0.0"/>
+  </numFmts>
+  <fonts count="2">
+    <font><sz val="11"/><color rgb="FF18181B"/><name val="Calibri"/></font>
+    <font><b/><sz val="11"/><color rgb="FFFAFAFA"/><name val="Calibri"/></font>
+  </fonts>
+  <fills count="3">
+    <fill><patternFill patternType="none"/></fill>
+    <fill><patternFill patternType="gray125"/></fill>
+    <fill><patternFill patternType="solid"><fgColor rgb="FF18181B"/></patternFill></fill>
+  </fills>
+  <borders count="2">
+    <border><left/><right/><top/><bottom/><diagonal/></border>
+    <border><left style="thin"><color rgb="FFD4D4D8"/></left><right style="thin"><color rgb="FFD4D4D8"/></right><top style="thin"><color rgb="FFD4D4D8"/></top><bottom style="thin"><color rgb="FFD4D4D8"/></bottom></border>
+  </borders>
+  <cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>
+  <cellXfs count="5">
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>
+    <xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center"/></xf>
+    <xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>
+    <xf numFmtId="164" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
+    <xf numFmtId="9" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/>
+  </cellXfs>
+</styleSheet>`;
+
+        const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>
+  ${sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}
+</Types>`;
+
+        const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>`;
+
+        const workbookXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets>
+    ${sheets.map((s, i) => `<sheet name="${escXml(s.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('')}
+  </sheets>
+</workbook>`;
+
+        const wbRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('')}
+  <Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`;
+
+        const zipFiles = [
+          { name: '[Content_Types].xml', content: contentTypesXml },
+          { name: '_rels/.rels', content: rootRelsXml },
+          { name: 'xl/workbook.xml', content: workbookXml },
+          { name: 'xl/_rels/workbook.xml.rels', content: wbRelsXml },
+          { name: 'xl/styles.xml', content: stylesXml }
+        ];
+
+        sheets.forEach((s, i) => {
+          zipFiles.push({ name: `xl/worksheets/sheet${i + 1}.xml`, content: buildWorksheetXml(s) });
+        });
+
+        const bytes = buildZipUint8(zipFiles);
+        return new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      }
+
+      document.getElementById('exportXlsxBtn').addEventListener('click', () => {
+        const blob = generateExcelBackupBlob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `forma-backup-${dateKey(new Date())}.xlsx`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Excel backup exported');
+      });
+
+      // Pure-JS ZIP + XLSX Reader for Restore
+      async function unzipEntries(arrayBuffer) {
+        const bytes = new Uint8Array(arrayBuffer);
+        const view = new DataView(arrayBuffer);
+        // Find End of Central Directory (0x06054b50)
+        let eocdOffset = -1;
+        for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+          if (view.getUint32(i, true) === 0x06054b50) {
+            eocdOffset = i;
+            break;
+          }
+        }
+        if (eocdOffset === -1) throw new Error('Invalid ZIP/XLSX file');
+
+        const cdOffset = view.getUint32(eocdOffset + 16, true);
+        const totalEntries = view.getUint16(eocdOffset + 10, true);
+        const dec = new TextDecoder();
+        const entries = {};
+
+        let ptr = cdOffset;
+        for (let i = 0; i < totalEntries; i++) {
+          if (view.getUint32(ptr, true) !== 0x02014b50) break;
+          const method = view.getUint16(ptr + 10, true);
+          const compSize = view.getUint32(ptr + 20, true);
+          const nameLen = view.getUint16(ptr + 28, true);
+          const extraLen = view.getUint16(ptr + 30, true);
+          const commentLen = view.getUint16(ptr + 32, true);
+          const localOffset = view.getUint32(ptr + 42, true);
+          const name = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+
+          const lhNameLen = view.getUint16(localOffset + 26, true);
+          const lhExtraLen = view.getUint16(localOffset + 28, true);
+          const dataStart = localOffset + 30 + lhNameLen + lhExtraLen;
+          const rawSlice = bytes.subarray(dataStart, dataStart + compSize);
+
+          if (method === 0) {
+            entries[name] = dec.decode(rawSlice);
+          } else if (method === 8 && 'DecompressionStream' in window) {
+            const ds = new DecompressionStream('deflate-raw');
+            const stream = new Blob([rawSlice]).stream().pipeThrough(ds);
+            const buf = await new Response(stream).arrayBuffer();
+            entries[name] = dec.decode(buf);
+          }
+          ptr += 46 + nameLen + extraLen + commentLen;
+        }
+        return entries;
+      }
+
+      function colToIndex(ref) {
+        const letters = ref.replace(/[0-9]/g, '');
+        let idx = 0;
+        for (let i = 0; i < letters.length; i++) {
+          idx = idx * 26 + (letters.charCodeAt(i) - 64);
+        }
+        return idx - 1;
+      }
+
+      function parseSheetRows(xmlStr, sharedStrings) {
+        const doc = new DOMParser().parseFromString(xmlStr, 'text/xml');
+        const rows = [];
+        doc.querySelectorAll('sheetData > row').forEach((rowEl) => {
+          const arr = [];
+          rowEl.querySelectorAll('c').forEach((cEl) => {
+            const ref = cEl.getAttribute('r') || 'A1';
+            const ci = colToIndex(ref);
+            const t = cEl.getAttribute('t');
+            let val = '';
+            if (t === 'inlineStr') {
+              val = cEl.querySelector('is > t')?.textContent || '';
+            } else if (t === 's') {
+              const sIdx = parseInt(cEl.querySelector('v')?.textContent || '0', 10);
+              val = sharedStrings[sIdx] ?? '';
+            } else {
+              val = cEl.querySelector('v')?.textContent || '';
+            }
+            arr[ci] = val;
+          });
+          rows.push(arr);
+        });
+        return rows;
+      }
+
+      async function parseXlsxBackup(arrayBuffer) {
+        const files = await unzipEntries(arrayBuffer);
+        if (!files['xl/workbook.xml']) throw new Error('Missing workbook.xml');
+
+        const sharedStrings = [];
+        if (files['xl/sharedStrings.xml']) {
+          const ssDoc = new DOMParser().parseFromString(files['xl/sharedStrings.xml'], 'text/xml');
+          ssDoc.querySelectorAll('si').forEach((si) => {
+            sharedStrings.push(si.textContent || '');
+          });
+        }
+
+        const wbDoc = new DOMParser().parseFromString(files['xl/workbook.xml'], 'text/xml');
+        const relsDoc = new DOMParser().parseFromString(files['xl/_rels/workbook.xml.rels'] || '<Relationships/>', 'text/xml');
+        const relMap = {};
+        relsDoc.querySelectorAll('Relationship').forEach((r) => {
+          relMap[r.getAttribute('Id')] = r.getAttribute('Target');
+        });
+
+        const sheetsData = {};
+        wbDoc.querySelectorAll('sheet').forEach((sEl) => {
+          const name = sEl.getAttribute('name');
+          const rId = sEl.getAttribute('r:id') || sEl.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+          let target = relMap[rId] || '';
+          if (target && !target.startsWith('xl/')) target = 'xl/' + target.replace(/^\//, '');
+          if (files[target]) {
+            sheetsData[name] = parseSheetRows(files[target], sharedStrings);
+          }
+        });
+
+        const parsedDays = {};
+        const parsedWeights = {};
+
+        if (sheetsData['Workout History'] && sheetsData['Workout History'].length > 1) {
+          sheetsData['Workout History'].slice(1).forEach((row) => {
+            const dt = String(row[0] || '').trim();
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return;
+            const dObj = parseDateKey(dt);
+            const dow = dObj.getDay();
+            const dayPlan = state.plan[dow];
+            const items = enforceSequence(dayPlan.items);
+
+            const completedStr = String(row[3] || '').trim();
+            const completedList = completedStr && completedStr !== 'None'
+              ? completedStr.split(',').map((s) => s.trim()).filter(Boolean)
+              : [];
+            const checks = {};
+            items.forEach((it, idx) => {
+              if (completedList.includes(it.name)) checks[idx] = true;
+            });
+
+            let pct = parseFloat(row[5]);
+            if (Number.isFinite(pct) && pct <= 1 && pct > 0 && !String(row[5]).includes('%')) {
+              pct = Math.round(pct * 100);
+            } else if (Number.isFinite(pct)) {
+              pct = Math.round(pct);
+            } else {
+              pct = computePercent(items, checks);
+            }
+
+            const tmStatus = String(row[4] || '').toLowerCase();
+            parsedDays[dt] = {
+              date: dt,
+              weekday: WEEKDAYS[dow],
+              focus: dayPlan.title,
+              checks,
+              percent: Math.min(100, Math.max(0, pct)),
+              treadmillDone: tmStatus === 'completed' || tmStatus === 'done',
+              savedAt: 'Restored',
+              items: items.map((it) => it.name),
+              completedNames: completedList
+            };
+          });
+        }
+
+        if (sheetsData['Weight Tracking'] && sheetsData['Weight Tracking'].length > 1) {
+          sheetsData['Weight Tracking'].slice(1).forEach((row) => {
+            const dt = String(row[0] || '').trim();
+            const kg = parseFloat(row[1]);
+            if (/^\d{4}-\d{2}-\d{2}$/.test(dt) && Number.isFinite(kg) && kg >= 30 && kg <= 300) {
+              parsedWeights[dt] = Math.round(kg * 10) / 10;
+            }
+          });
+        }
+
+        if (!Object.keys(parsedDays).length && !Object.keys(parsedWeights).length && !sheetsData['Workout History'] && !sheetsData['Weight Tracking']) {
+          throw new Error('No recognized Workout History or Weight Tracking sheets found.');
+        }
+
+        return { days: parsedDays, weights: parsedWeights };
+      }
+
+      let pendingRestore = null;
+      document.getElementById('importBackupBtn').addEventListener('click', () => {
+        document.getElementById('importFileInput').click();
+      });
+
+      document.getElementById('importFileInput').addEventListener('change', async (e) => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+
+        try {
+          let parsed = null;
+          if (file.name.toLowerCase().endsWith('.json')) {
+            const txt = await file.text();
+            const j = JSON.parse(txt);
+            if (!j.days && !j.weights) throw new Error('Invalid JSON backup structure.');
+            parsed = { days: {}, weights: {} };
+            Object.entries(j.weights || {}).forEach(([k, v]) => {
+              if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Number.isFinite(Number(v))) parsed.weights[k] = Number(v);
+            });
+            Object.entries(j.days || {}).forEach(([k, v]) => {
+              if (/^\d{4}-\d{2}-\d{2}$/.test(k) && v) {
+                const dow = parseDateKey(k).getDay();
+                parsed.days[k] = {
+                  date: k,
+                  weekday: WEEKDAYS[dow],
+                  focus: state.plan[dow].title,
+                  checks: v.checks || {},
+                  percent: Number(v.percent) || 0,
+                  savedAt: v.savedAt || 'Restored'
+                };
+              }
+            });
+          } else {
+            const buf = await file.arrayBuffer();
+            parsed = await parseXlsxBackup(buf);
+          }
+
+          pendingRestore = parsed;
+          const newDays = Object.keys(parsed.days).length;
+          const newWeights = Object.keys(parsed.weights).length;
+          const dayConflicts = Object.keys(parsed.days).filter((k) => !!state.days[k]).length;
+          const weightConflicts = Object.keys(parsed.weights).filter((k) => state.weights[k] !== undefined).length;
+
+          document.getElementById('restorePreviewBody').innerHTML = `
+            <div class="small">
+              <p style="margin-top:0;">Validated <strong>${escXml(file.name)}</strong>:</p>
+              <ul style="padding-left:18px;margin:8px 0;">
+                <li><strong>${newDays}</strong> workout record(s) found (${dayConflicts} match existing dates)</li>
+                <li><strong>${newWeights}</strong> weight measurement(s) found (${weightConflicts} match existing dates)</li>
+              </ul>
+              <p style="margin-bottom:0;color:var(--text-muted);">Choose <strong>Merge &amp; Preserve Existing</strong> to keep your current records untouched and add only missing dates.</p>
+            </div>
+          `;
+          openModal('restoreModal');
+        } catch (err) {
+          showToast(err.message || 'Could not validate backup file');
+        }
+      });
+
+      async function applyRestore(overwriteExisting) {
+        if (!pendingRestore) return;
+        let added = 0;
+        for (const [dt, rec] of Object.entries(pendingRestore.days)) {
+          if (overwriteExisting || !state.days[dt]) {
+            await saveWorkoutRecord(dt, rec);
+            added++;
+          }
+        }
+        for (const [dt, kg] of Object.entries(pendingRestore.weights)) {
+          if (overwriteExisting || state.weights[dt] === undefined) {
+            await saveWeightRecord(dt, kg);
+            added++;
+          }
+        }
+        pendingRestore = null;
+        closeModal('restoreModal');
+        renderToday();
+        renderCalendar();
+        renderWeightSection();
+        showToast(`Restored ${added} record(s)`);
+      }
+
+      document.getElementById('restoreMergeBtn').addEventListener('click', () => applyRestore(false));
+      document.getElementById('restoreOverwriteBtn').addEventListener('click', () => applyRestore(true));
+
+      // =========================================================================
+      // 10. NAVIGATION & PWA INSTALL HANDLING
+      // =========================================================================
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+          const target = btn.dataset.tab;
+          document.getElementById(target + 'View').classList.add('active');
+          if (target === 'today') renderToday();
+          if (target === 'planner') renderPlanner();
+          if (target === 'history') {
+            renderCalendar();
+            renderWeightSection();
+          }
+        });
+      });
+
+      let deferredInstallPrompt = null;
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        document.getElementById('triggerInstallPromptBtn').style.display = 'block';
+        
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        document.getElementById('triggerInstallPromptBtn').style.display = 'none';
+        
+        showToast('FORMA installed');
+      });
+
+      document.getElementById('triggerInstallPromptBtn').addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+          closeModal('installModal');
+        }
+        deferredInstallPrompt = null;
+      });
+
+      // =========================================================================
+      // 11. BOOTSTRAP
+      // =========================================================================
+      initStorage().then(() => {
+        renderToday();
+        renderPlanner();
+        renderCalendar();
+        renderWeightSection();
+      });
+
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>
